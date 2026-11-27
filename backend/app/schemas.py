@@ -6,7 +6,7 @@ from datetime import datetime, date as date_type
 
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=150)
-    password: str = Field(min_length=12, max_length=72)
+    password: str = Field(min_length=1, max_length=72)
 
     @field_validator("password")
     @classmethod

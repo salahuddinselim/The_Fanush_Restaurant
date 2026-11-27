@@ -10,7 +10,7 @@ module.exports = {
       watch: false
     },
     {
-      name: 'restaurant-backend-8000',
+      name: 'restaurant-backend-8001',
       cwd: './backend',
       script: 'start.cjs',
       interpreter: 'C:/Program Files/nodejs/node.exe',

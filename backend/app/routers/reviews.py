@@ -20,12 +20,15 @@ def get_reviews(db: Session = Depends(get_db)):
 
 @router.post("", response_model=schemas.ReviewOut, status_code=201)
 @router.post("/", response_model=schemas.ReviewOut, status_code=201)
+@limiter.limit("3/hour")
 @limiter.limit("5/minute")
 def create_review(request: Request, review: schemas.ReviewCreate, db: Session = Depends(get_db)):
     db_review = models.Review(**review.model_dump())
     db.add(db_review)
     db.commit()
     db.refresh(db_review)
+    ip = request.client.host if request.client else "unknown"
+    logger.info("Review created id=%s ip=%s", db_review.id, ip)
     return db_review
 
 

@@ -10,6 +10,7 @@ router = APIRouter(prefix="/config", tags=["config"])
 _PUBLIC_KEYS = {
     "restaurant_name", "tagline", "description", "address", "phone",
     "email", "hero_image_url", "logo_url", "location_label", "cta_text",
+    "parking_info",
 }
 
 

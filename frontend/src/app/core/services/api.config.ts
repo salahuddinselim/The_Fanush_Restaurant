@@ -15,7 +15,7 @@ export function getApiUrl(locationHostname = typeof window !== 'undefined' ? win
 
   const hostname = (locationHostname || 'localhost').toLowerCase();
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
-    return 'http://localhost:8000';
+    return 'http://localhost:8001';
   }
   if (
     /^192\.168\.\d+\.\d+$/.test(hostname) ||
@@ -23,7 +23,7 @@ export function getApiUrl(locationHostname = typeof window !== 'undefined' ? win
     /^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(hostname) ||
     hostname.endsWith('.local')
   ) {
-    return `http://${hostname}:8000`;
+    return `http://${hostname}:8001`;
   }
 
   return '';

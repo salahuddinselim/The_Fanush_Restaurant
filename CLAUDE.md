@@ -5,7 +5,7 @@
 | Port | Name | Type |
 |------|------|------|
 | 4200 | restaurant-frontend-4200 | Angular (ng serve) |
-| 8000 | restaurant-backend-8000 | FastAPI (uvicorn) |
+| 8001 | restaurant-backend-8001 | FastAPI (uvicorn) |
 
 **Terminal Commands:**
 ```bash

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-27T14:50:37.658Z",
+        "reason": "Intentional: self-hosted Inter paired with Playfair Display for headings — deliberate restaurant brand typography stack"
+      }
+    ]
+  }
+}

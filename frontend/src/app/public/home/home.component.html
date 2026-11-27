@@ -30,7 +30,7 @@
       </span>
       <span class="brand-text">
         <b class="brand-name">{{ name }}</b>
-        <small class="brand-sub">Italian Kitchen &amp; Wood-Fired</small>
+        <small class="brand-sub">Italian Kitchen &amp; Wood-Fired Pizza</small>
       </span>
     </a>
 
@@ -83,13 +83,16 @@
     </nav>
 
     <!-- Burger -->
-    <button class="burger" (click)="mobileMenuOpen = !mobileMenuOpen" [class.open]="mobileMenuOpen" aria-label="Toggle menu">
-      <span></span><span></span><span></span>
+    <button class="burger" (click)="mobileMenuOpen = !mobileMenuOpen" [class.open]="mobileMenuOpen"
+      [attr.aria-label]="mobileMenuOpen ? 'Close menu' : 'Open menu'"
+      [attr.aria-expanded]="mobileMenuOpen"
+      aria-controls="mobile-panel">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
     </button>
   </div>
 
   <!-- Mobile panel -->
-  <div class="mobile-panel" [class.open]="mobileMenuOpen">
+  <div id="mobile-panel" class="mobile-panel" [class.open]="mobileMenuOpen" role="navigation" aria-label="Mobile navigation">
     <div class="mobile-search-wrap">
       <span class="search-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
       <input
@@ -176,17 +179,17 @@
     <div class="wrap about-grid">
       <div class="about-imgs reveal-left">
         <div class="about-img-frame primary">
-          <img [src]="ABOUT_IMGS[0]" alt="Fresh pasta with slow-cooked ragu" loading="lazy">
+          <img [src]="ABOUT_IMGS[0]" alt="Fresh pasta with slow-cooked ragu" width="600" height="450" loading="lazy">
           <div class="img-badge-floating">
             <span class="badge-num">100%</span>
             <span class="badge-lbl">Handmade Daily</span>
           </div>
         </div>
         <div class="about-img-frame sub-1">
-          <img [src]="ABOUT_IMGS[1]" alt="Crispy chicken parmigiana" loading="lazy">
+          <img [src]="ABOUT_IMGS[1]" alt="Crispy chicken parmigiana" width="600" height="400" loading="lazy">
         </div>
         <div class="about-img-frame sub-2">
-          <img [src]="ABOUT_IMGS[2]" alt="Wood-fired artisanal pizza" loading="lazy">
+          <img [src]="ABOUT_IMGS[2]" alt="Wood-fired artisanal pizza" width="600" height="400" loading="lazy">
         </div>
       </div>
       <div class="about-copy reveal-right">
@@ -296,6 +299,8 @@
               <img
                 [src]="menuItemImage(item, cat.name)"
                 [alt]="item.name"
+                width="400"
+                height="225"
                 loading="lazy"
                 [class.loaded]="menuImageLoaded[item.id]"
                 (load)="onMenuImageLoad(item.id)"
@@ -466,9 +471,9 @@
   <!-- CTA BAND -->
   <section class="cta-band" id="contact">
     <div class="wrap cta-inner reveal-scale">
-      <span class="cta-eyebrow">A Warm Welcome Awaits</span>
-      <h2>Ready for an unforgettable dining experience?</h2>
-      <p>Reserve your table online in seconds, or call our friendly team directly on {{ phone }}.</p>
+      <span class="cta-eyebrow">Gosnells' Italian Table</span>
+      <h2>Your table on Albany Highway is ready</h2>
+      <p>Book online in seconds, or call our kitchen directly on {{ phone }}. Walk-ins always welcome.</p>
       <div class="cta-actions">
         <button class="btn gold" (click)="$event.preventDefault(); scrollTo('reservation')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
@@ -615,7 +620,7 @@
             </div>
           </div>
 
-          <p *ngIf="submitError" class="form-error">{{ submitError }}</p>
+          <p *ngIf="submitError" class="form-error" role="alert" aria-live="assertive">{{ submitError }}</p>
 
           <button
             type="submit"
@@ -723,7 +728,7 @@
             </div>
           </div>
 
-          <p *ngIf="reviewError" class="form-error">{{ reviewError }}</p>
+          <p *ngIf="reviewError" class="form-error" role="alert" aria-live="assertive">{{ reviewError }}</p>
           <button type="submit" class="btn gold review-submit" [disabled]="reviewSubmitting">
             {{ reviewSubmitting ? 'Posting…' : 'Submit Review' }}
           </button>

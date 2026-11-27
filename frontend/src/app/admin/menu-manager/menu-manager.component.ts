@@ -16,7 +16,7 @@ export class MenuManagerComponent implements OnInit {
   newCatName = '';
   newItem: Partial<MenuItem> & { category_id: number } = { category_id: 0, name: '', price: 0, description: '', display_order: 0 };
   editingItem: MenuItem | null = null;
-  apiBase = 'http://localhost:8000';
+  apiBase = 'http://localhost:8001';
 
   constructor(private api: ApiService) {}
 

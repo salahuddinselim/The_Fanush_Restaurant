@@ -14,6 +14,7 @@ logger = logging.getLogger("restaurant.security")
 
 
 @router.post("", response_model=schemas.ReservationOut, status_code=201)
+@limiter.limit("5/day")
 @limiter.limit("10/hour")
 def create_reservation(request: Request, body: schemas.ReservationCreate, db: Session = Depends(get_db)):
     reservation = models.Reservation(**body.model_dump())

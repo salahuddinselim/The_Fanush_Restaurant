@@ -469,6 +469,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   onSubmit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      setTimeout(() => {
+        const el = document.querySelector<HTMLElement>('.res-form input.field-error, .res-form select.field-error');
+        el?.focus();
+      }, 50);
       return;
     }
     this.submitting = true;
