@@ -14,7 +14,9 @@
         <label for="login-password">Password</label>
         <input id="login-password" formControlName="password" type="password" autocomplete="current-password">
       </div>
-      <div *ngIf="error" class="login-error" role="alert">{{ error }}</div>
+      @if (error) {
+        <div class="login-error" role="alert">{{ error }}</div>
+      }
       <button type="submit" class="btn login-submit" [disabled]="loading">
         {{ loading ? 'Signing in…' : 'Sign In' }}
       </button>

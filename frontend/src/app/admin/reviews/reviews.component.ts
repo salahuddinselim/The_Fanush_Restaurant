@@ -18,16 +18,26 @@ export class ReviewsComponent implements OnInit {
   constructor(private api: ApiService) {}
 
   ngOnInit() {
-    this.api.getReviews().subscribe({
+    this.api.getAllReviews().subscribe({
       next: (r) => { this.reviews = r; this.loading = false; },
       error: () => { this.error = 'Could not load reviews.'; this.loading = false; },
     });
   }
 
+  setApproved(review: Review, approved: boolean) {
+    this.api.setReviewApproval(review.id, approved).subscribe({
+      next: saved => { review.is_approved = saved.is_approved; },
+      error: () => { this.error = 'Could not update the review. Please try again.'; },
+    });
+  }
+
+  get waiting(): number { return this.reviews.filter(r => !r.is_approved).length; }
+
   delete(id: number) {
+    if (!confirm('Delete this review?')) return;
     this.api.deleteReview(id).subscribe({
       next: () => { this.reviews = this.reviews.filter(r => r.id !== id); },
-      error: () => alert('Could not delete review.'),
+      error: () => { this.error = 'Could not delete the review. Please try again.'; },
     });
   }
 

@@ -1,13 +1,13 @@
 import { AdminShellComponent } from '@app/shared/admin-shell.component';
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
-import { ApiService, MenuCategory, MenuItem } from '../../core/services/api.service';
+import { API_URL, ApiService, MenuCategory, MenuItem } from '../../core/services/api.service';
 
 @Component({
   selector: 'app-menu-manager',
   standalone: true,
-  imports: [AdminShellComponent, CommonModule, FormsModule],
+  imports: [AdminShellComponent, FormsModule],
   templateUrl: './menu-manager.component.html',
   styleUrl: './menu-manager.component.scss',
 })
@@ -16,7 +16,7 @@ export class MenuManagerComponent implements OnInit {
   newCatName = '';
   newItem: Partial<MenuItem> & { category_id: number } = { category_id: 0, name: '', price: 0, description: '', display_order: 0 };
   editingItem: MenuItem | null = null;
-  apiBase = 'http://localhost:8001';
+  apiBase = API_URL;
 
   constructor(private api: ApiService) {}
 
@@ -43,6 +43,10 @@ export class MenuManagerComponent implements OnInit {
     const name = this.newCatName.trim();
     if (!name) return;
     this.api.createCategory({ name, display_order: this.categories.length + 1 }).subscribe(() => { this.newCatName = ''; this.load(); });
+  }
+
+  toggleCategory(cat: MenuCategory) {
+    this.api.updateCategory(cat.id, { is_active: !cat.is_active }).subscribe(() => this.load());
   }
 
   deleteCategory(id: number) {

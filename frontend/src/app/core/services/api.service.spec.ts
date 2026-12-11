@@ -55,7 +55,7 @@ describe('ApiService', () => {
     expectRequest('GET', `${API_URL}/menu/categories/all`);
     expectRequest('GET', `${API_URL}/menu/items`);
     expectRequest('GET', `${API_URL}/gallery/all`);
-    expectRequest('GET', `${API_URL}/reservations`);
+    expectRequest('GET', `${API_URL}/reservations?limit=1000`);
   });
 
   it('updateConfig should PUT /config with an items wrapper', () => {

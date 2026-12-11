@@ -18,13 +18,22 @@ export class AuthService {
     return this.http.post<{ detail: string }>(
       `${API_URL}/auth/login`, { username, password }, { withCredentials: true }
     ).pipe(
-      tap(() => {
-        try {
-          localStorage.setItem(this.SESSION_FLAG, '1');
-          localStorage.setItem(this.SESSION_EXPIRY, String(Date.now() + SESSION_LIFETIME_MS));
-        } catch {}
-      })
+      tap(() => this.markSignedIn())
     );
+  }
+
+  /** Signs out every other device; this one gets a fresh session. */
+  changePassword(current_password: string, new_password: string) {
+    return this.http.post<{ detail: string }>(
+      `${API_URL}/auth/change-password`, { current_password, new_password }, { withCredentials: true }
+    ).pipe(tap(() => this.markSignedIn()));
+  }
+
+  private markSignedIn() {
+    try {
+      localStorage.setItem(this.SESSION_FLAG, '1');
+      localStorage.setItem(this.SESSION_EXPIRY, String(Date.now() + SESSION_LIFETIME_MS));
+    } catch {}
   }
 
   logout() {

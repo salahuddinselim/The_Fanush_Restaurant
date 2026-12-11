@@ -1,13 +1,14 @@
 import { AdminShellComponent } from '@app/shared/admin-shell.component';
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ApiService, Config } from '../../core/services/api.service';
+import { ChangePasswordComponent } from './change-password.component';
 
 @Component({
   selector: 'app-config-manager',
   standalone: true,
-  imports: [AdminShellComponent, CommonModule, FormsModule],
+  imports: [AdminShellComponent, ChangePasswordComponent, FormsModule],
   templateUrl: './config-manager.component.html',
 })
 export class ConfigManagerComponent implements OnInit {
@@ -23,6 +24,8 @@ export class ConfigManagerComponent implements OnInit {
     { key: 'hero_image_url', label: 'Hero Image URL' },
     { key: 'logo_url', label: 'Logo URL' },
     { key: 'parking_info', label: 'Parking & Access' },
+    { key: 'instagram_url', label: 'Instagram URL (https://www.instagram.com/…)' },
+    { key: 'facebook_url', label: 'Facebook URL (https://www.facebook.com/…)' },
   ];
   values: Config = {};
   saved = false;

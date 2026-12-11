@@ -1,4 +1,5 @@
 import logging
+import mimetypes
 import time
 from collections import defaultdict
 
@@ -13,12 +14,12 @@ from slowapi.errors import RateLimitExceeded
 from sqlalchemy.orm import joinedload
 import os
 from pathlib import Path
-from .database import engine, Base, SessionLocal
+from .database import SessionLocal, init_db
 from .limiter import limiter
 from .routers import auth, config, hours, menu, gallery, reservations, reviews
 from . import models
 
-Base.metadata.create_all(bind=engine)
+init_db()
 _backend_dir = Path(__file__).resolve().parent.parent
 _static_dir = _backend_dir / "static"
 
@@ -34,6 +35,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs" if _debug else None,
     redoc_url="/redoc" if _debug else None,
+    openapi_url="/openapi.json" if _debug else None,
 )
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -81,6 +83,8 @@ _MAX_TRACKED_IPS = 10_000
 
 @app.middleware("http")
 async def global_rate_limit(request: Request, call_next):
+    if request.url.path.startswith("/static/"):
+        return await call_next(request)  # photos are cheap, and one page shows many of them
     ip = request.client.host if request.client else "unknown"
     kind = "write" if request.method in {"POST", "PUT", "PATCH", "DELETE"} else "read"
     key = (ip, kind)
@@ -133,10 +137,13 @@ async def add_security_headers(request: Request, call_next) -> Response:
         }
         if request.url.path in public_paths:
             response.headers.setdefault("Cache-Control", "public, max-age=30, stale-while-revalidate=60")
+        elif request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "public, max-age=86400"  # uploads get a new name each time
         else:
             response.headers["Cache-Control"] = "private, no-store"
     return response
 
+mimetypes.add_type("image/webp", ".webp")  # missing from some systems' type lists
 _static_dir.joinpath("uploads").mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(_static_dir)), name="static")
 
@@ -159,7 +166,7 @@ def page_home():
     """Single aggregated endpoint — returns all data needed by the home page in one request."""
     db = SessionLocal()
     try:
-        cfg_rows = db.query(models.SiteConfig).all()
+        cfg_rows = db.query(models.SiteConfig).filter(models.SiteConfig.key.in_(config.PUBLIC_KEYS)).all()
         config_data = {r.key: r.value for r in cfg_rows}
 
         categories = (
@@ -207,6 +214,7 @@ def page_home():
 
         reviews = (
             db.query(models.Review)
+            .filter(models.Review.is_approved == True)
             .order_by(models.Review.created_at.desc())
             .limit(20)
             .all()

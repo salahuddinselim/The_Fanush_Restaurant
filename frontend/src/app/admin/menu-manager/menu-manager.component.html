@@ -1,99 +1,120 @@
 <app-admin-shell>
-    <div class="admin-topbar">
-      <h1 class="admin-page-title">Menu Manager <span>Categories &amp; items</span></h1>
-    </div>
+  <div class="admin-topbar">
+    <h1 class="admin-page-title">Menu Manager <span>Categories &amp; items</span></h1>
+  </div>
 
-    <!-- Categories -->
-    <div class="admin-card">
-      <div class="admin-card-header"><h3>Categories</h3></div>
-      <div class="cat-add-row">
-        <input type="text" [(ngModel)]="newCatName" placeholder="New category name e.g. Pasta, Burgers…" class="cat-input">
-        <button class="btn gold" (click)="addCategory()" [disabled]="!newCatName.trim()">+ Add Category</button>
-      </div>
-      <div class="cat-chips">
-        <span *ngFor="let c of categories" class="cat-chip">
+  <!-- Categories -->
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Categories</h3></div>
+    <div class="cat-add-row">
+      <input type="text" [(ngModel)]="newCatName" placeholder="New category name e.g. Pasta, Burgers…" class="cat-input">
+      <button class="btn gold" (click)="addCategory()" [disabled]="!newCatName.trim()">+ Add Category</button>
+    </div>
+    <div class="cat-chips">
+      @for (c of categories; track c.id) {
+        <span class="cat-chip">
           {{ c.name }}
           <button (click)="deleteCategory(c.id)" class="chip-del" title="Delete category">×</button>
         </span>
-        <span *ngIf="categories.length === 0" style="color:var(--ink-soft);font-size:.85rem">No categories yet.</span>
-      </div>
+      }
+      @if (categories.length === 0) {
+        <span style="color:var(--ink-soft);font-size:.85rem">No categories yet.</span>
+      }
     </div>
+  </div>
 
-    <!-- Add Item -->
+  <!-- Add Item -->
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Add Menu Item</h3></div>
+    <div class="row2">
+      <div class="field">
+        <label>Category *</label>
+        <select [(ngModel)]="newItem.category_id">
+          <option value="" disabled>Select category…</option>
+          @for (c of categories; track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field"><label>Item Name *</label><input type="text" [(ngModel)]="newItem.name" placeholder="e.g. Spaghetti Bolognese"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Price (A$)</label><input type="number" [(ngModel)]="newItem.price" step="0.01" min="0" placeholder="0.00"></div>
+      <div class="field"><label>Display Order</label><input type="number" [(ngModel)]="newItem.display_order" min="0"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea [(ngModel)]="newItem.description" rows="2" placeholder="Optional short description"></textarea></div>
+    <button class="btn gold" (click)="addItem()" [disabled]="!newItem.name?.trim() || !newItem.category_id">+ Add Item</button>
+  </div>
+
+  <!-- Items per category -->
+  @for (cat of categories; track cat.id) {
     <div class="admin-card">
-      <div class="admin-card-header"><h3>Add Menu Item</h3></div>
-      <div class="row2">
-        <div class="field">
-          <label>Category *</label>
-          <select [(ngModel)]="newItem.category_id">
-            <option value="" disabled>Select category…</option>
-            <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
-          </select>
-        </div>
-        <div class="field"><label>Item Name *</label><input type="text" [(ngModel)]="newItem.name" placeholder="e.g. Spaghetti Bolognese"></div>
-      </div>
-      <div class="row2">
-        <div class="field"><label>Price (A$)</label><input type="number" [(ngModel)]="newItem.price" step="0.01" min="0" placeholder="0.00"></div>
-        <div class="field"><label>Display Order</label><input type="number" [(ngModel)]="newItem.display_order" min="0"></div>
-      </div>
-      <div class="field"><label>Description</label><textarea [(ngModel)]="newItem.description" rows="2" placeholder="Optional short description"></textarea></div>
-      <button class="btn gold" (click)="addItem()" [disabled]="!newItem.name?.trim() || !newItem.category_id">+ Add Item</button>
-    </div>
-
-    <!-- Items per category -->
-    <div *ngFor="let cat of categories" class="admin-card">
       <div class="admin-card-header">
-        <h3>{{ cat.name }}</h3>
-        <span class="item-count">{{ cat.items.length }} items</span>
+        <h3>{{ cat.name }} @if (!cat.is_active) { <span class="badge badge-pending">Hidden</span> }</h3>
+        <div class="action-row">
+          <span class="item-count">{{ cat.items.length }} items</span>
+          <button class="btn sm" [class.gold]="!cat.is_active" [class.ghost]="cat.is_active" (click)="toggleCategory(cat)">{{ cat.is_active ? 'Hide from site' : 'Show on site' }}</button>
+        </div>
       </div>
       <table class="data-table">
         <thead>
           <tr><th style="width:70px">Photo</th><th>Name</th><th>Description</th><th>Price</th><th>Actions</th></tr>
         </thead>
         <tbody>
-          <tr *ngFor="let item of cat.items">
-            <ng-container *ngIf="editingItem?.id !== item.id">
-              <td>
-                <div class="item-img-wrap">
-                  <img *ngIf="item.image_url" [src]="resolveImageUrl(item.image_url)" class="item-thumb">
-                  <span *ngIf="!item.image_url" class="no-img">🍽</span>
-                </div>
-                <div class="img-actions">
-                  <label class="upload-label" title="Upload / replace image">
-                    📷 Photo
-                    <input type="file" accept="image/*" (change)="uploadImage(item.id, $event)" style="display:none">
-                  </label>
-                  <button *ngIf="item.image_url" class="remove-img-btn" (click)="removeImage(item.id)" title="Remove photo">✕ Remove</button>
-                </div>
-              </td>
-              <td><b>{{ item.name }}</b></td>
-              <td class="desc-cell">{{ item.description || '—' }}</td>
-              <td><b style="color:var(--wine)">A${{ item.price.toFixed(2) }}</b></td>
-              <td>
-                <div class="action-row">
-                  <button class="btn ghost sm" (click)="startEdit(item)">Edit</button>
-                  <button class="btn danger sm" (click)="deleteItem(item.id)">Delete</button>
-                </div>
-              </td>
-            </ng-container>
-            <ng-container *ngIf="editingItem?.id === item.id">
-              <td colspan="5" class="edit-row">
-                <div class="row2">
-                  <div class="field"><label>Name</label><input type="text" [(ngModel)]="editingItem!.name"></div>
-                  <div class="field"><label>Price (A$)</label><input type="number" [(ngModel)]="editingItem!.price" step="0.01"></div>
-                </div>
-                <div class="field"><label>Description</label><textarea [(ngModel)]="editingItem!.description" rows="2"></textarea></div>
-                <div class="action-row">
-                  <button class="btn gold sm" (click)="saveEdit()">Save Changes</button>
-                  <button class="btn ghost sm" (click)="cancelEdit()">Cancel</button>
-                </div>
-              </td>
-            </ng-container>
-          </tr>
-          <tr *ngIf="cat.items.length === 0">
-            <td colspan="5" class="empty-row">No items yet — add one above.</td>
-          </tr>
+          @for (item of cat.items; track item.id) {
+            <tr>
+              @if (editingItem?.id !== item.id) {
+                <td>
+                  <div class="item-img-wrap">
+                    @if (item.image_url) {
+                      <img [src]="resolveImageUrl(item.image_url)" class="item-thumb">
+                    }
+                    @if (!item.image_url) {
+                      <span class="no-img">🍽</span>
+                    }
+                  </div>
+                  <div class="img-actions">
+                    <label class="upload-label" title="Upload / replace image">
+                      📷 Photo
+                      <input type="file" accept="image/*" (change)="uploadImage(item.id, $event)" style="display:none">
+                    </label>
+                    @if (item.image_url) {
+                      <button class="remove-img-btn" (click)="removeImage(item.id)" title="Remove photo">✕ Remove</button>
+                    }
+                  </div>
+                </td>
+                <td><b>{{ item.name }}</b></td>
+                <td class="desc-cell">{{ item.description || '—' }}</td>
+                <td><b style="color:var(--wine)">A${{ item.price.toFixed(2) }}</b></td>
+                <td>
+                  <div class="action-row">
+                    <button class="btn ghost sm" (click)="startEdit(item)">Edit</button>
+                    <button class="btn danger sm" (click)="deleteItem(item.id)">Delete</button>
+                  </div>
+                </td>
+              }
+              @if (editingItem?.id === item.id) {
+                <td colspan="5" class="edit-row">
+                  <div class="row2">
+                    <div class="field"><label>Name</label><input type="text" [(ngModel)]="editingItem!.name"></div>
+                    <div class="field"><label>Price (A$)</label><input type="number" [(ngModel)]="editingItem!.price" step="0.01"></div>
+                  </div>
+                  <div class="field"><label>Description</label><textarea [(ngModel)]="editingItem!.description" rows="2"></textarea></div>
+                  <div class="action-row">
+                    <button class="btn gold sm" (click)="saveEdit()">Save Changes</button>
+                    <button class="btn ghost sm" (click)="cancelEdit()">Cancel</button>
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+          @if (cat.items.length === 0) {
+            <tr>
+              <td colspan="5" class="empty-row">No items yet — add one above.</td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>
+  }
 </app-admin-shell>

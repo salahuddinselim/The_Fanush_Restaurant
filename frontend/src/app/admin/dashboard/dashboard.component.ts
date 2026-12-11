@@ -1,7 +1,7 @@
 import { AdminShellComponent } from '@app/shared/admin-shell.component';
 import { IconComponent } from '@app/shared/icon.component';
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiService, Reservation } from '../../core/services/api.service';
@@ -9,7 +9,7 @@ import { ApiService, Reservation } from '../../core/services/api.service';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AdminShellComponent, IconComponent, CommonModule, RouterLink],
+  imports: [AdminShellComponent, IconComponent, RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })

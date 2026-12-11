@@ -1,12 +1,12 @@
 import { AdminShellComponent } from '@app/shared/admin-shell.component';
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ApiService, Reservation } from '../../core/services/api.service';
 
 @Component({
   selector: 'app-reservations',
   standalone: true,
-  imports: [AdminShellComponent, CommonModule],
+  imports: [AdminShellComponent],
   templateUrl: './reservations.component.html',
 })
 export class ReservationsComponent implements OnInit {

@@ -8,6 +8,15 @@
         "value": "inter",
         "createdAt": "2026-11-27T14:50:37.658Z",
         "reason": "Intentional: self-hosted Inter paired with Playfair Display for headings — deliberate restaurant brand typography stack"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "src/app/shared/admin-shell.component.html"
+        ],
+        "createdAt": "2026-12-11T07:28:44.968Z",
+        "reason": "Claude: false positive. Sign Out #ff8080 sits on the dark sidebar #1c1512 (styles.scss), real contrast 7.4:1; the detector assumes a white background"
       }
     ]
   }

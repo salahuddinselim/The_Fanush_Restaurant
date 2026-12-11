@@ -1,15 +1,43 @@
 import { IconComponent } from '@app/shared/icon.component';
-import { Component, OnInit, AfterViewInit, OnDestroy, inject, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, AfterViewInit, OnDestroy, PLATFORM_ID, TransferState, inject, HostListener, makeStateKey } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { API_URL, ApiService, Config, MenuCategory, MenuItem, GalleryImage, BusinessHour, Review } from '../../core/services/api.service';
-import { MENU_IMAGES, DEFAULT_MENU_IMAGE } from './menu-images';
+import { PublicPage } from '../../core/seo/pages';
+import { socialLinks } from '../../core/seo/schema';
+import { SeoService } from '../../core/seo/seo.service';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+interface PageData {
+  config: Config;
+  categories: MenuCategory[];
+  gallery: GalleryImage[];
+  hours: BusinessHour[];
+  reviews: Review[];
+}
+
+type Section = 'about' | 'gallery' | 'menu' | 'features' | 'visit' | 'contact' | 'reservation' | 'reviews';
+
+const PAGE_SECTIONS: Record<PublicPage, Section[]> = {
+  home: ['about', 'gallery', 'menu', 'features', 'visit', 'contact', 'reservation', 'reviews'],
+  menu: ['menu', 'contact'],
+  book: ['reservation', 'visit'],
+  visit: ['visit', 'contact'],
+};
+
+// Where a section lives when the current page does not include it.
+const SECTION_ROUTES: Record<string, string> = { menu: '/menu', reservation: '/book', visit: '/visit' };
+
+/** The restaurant's local time, whatever the visitor's time zone. Read it with the getUTC* methods. */
+const perthNow = () => new Date(Date.now() + 8 * 60 * 60 * 1000);
+const mondayIndex = (sundayIndex: number) => (sundayIndex + 6) % 7;
+
+const SNAPSHOT_KEY = makeStateKey<PageData>('page-home');
 
 @Component({
   selector: 'app-home',
@@ -22,6 +50,13 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private api = inject(ApiService);
   private fb = inject(FormBuilder);
   private sanitizer = inject(DomSanitizer);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private seo = inject(SeoService);
+  private transferState = inject(TransferState);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private fragmentHandled = false;
+  readonly page: PublicPage = this.route.snapshot.data['page'] ?? 'home';
   private observer?: IntersectionObserver;
   private catObserver?: IntersectionObserver;
 
@@ -40,7 +75,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   reviewError = '';
   reviewSubmitting = false;
   year = new Date().getFullYear();
-  readonly minDate = new Date().toISOString().split('T')[0];
+  readonly minDate = perthNow().toISOString().split('T')[0];
   navScrolled = false;
   searchQuery = '';
   searchSuggestions: string[] = [];
@@ -56,30 +91,15 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30'
   ];
 
-  private readonly MENU_IMAGES = MENU_IMAGES;
-  private readonly DEFAULT_MENU_IMAGE = DEFAULT_MENU_IMAGE;
-
   readonly HERO_FALLBACK = 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1920&q=85';
-  readonly ABOUT_IMGS = [
-    'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?auto=format&fit=crop&w=600&q=80',
-    'https://images.unsplash.com/photo-1565299507177-b0ac66763828?auto=format&fit=crop&w=600&q=80',
-    'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=600&q=80',
-  ];
+  readonly ABOUT_IMGS = ['restaurant-table-spread', 'garlic-prawns-rice', 'sharing-platter'].map(n => `/static/photos/${n}.webp`);
 
+  // Same photos as the seeded gallery, shown if every gallery photo is removed or hidden.
   readonly DEFAULT_GALLERY: GalleryImage[] = [
-    { id: 101, image_url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80', caption: 'Cozy Dining Room & Candlelit Tables', is_active: true, display_order: 1 },
-    { id: 102, image_url: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80', caption: 'Handcrafted Pizza in Wood-Fired Oven', is_active: true, display_order: 2 },
-    { id: 103, image_url: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=800&q=80', caption: 'Fresh Daily Pasta & Braised Ragù', is_active: true, display_order: 3 },
-    { id: 104, image_url: 'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=800&q=80', caption: 'Selected Italian & Australian Cellar Wines', is_active: true, display_order: 4 },
-    { id: 105, image_url: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80', caption: 'Chargrilled Steaks & Cutlets', is_active: true, display_order: 5 },
-    { id: 106, image_url: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=800&q=80', caption: 'Housemade Tiramisu & Fresh Espresso', is_active: true, display_order: 6 },
-  ];
-
-  readonly DEFAULT_REVIEWS: Review[] = [
-    { id: 201, name: 'Marco Bellini', rating: 5, comment: 'Authentic handmade pasta just like in Emilia-Romagna. The beef ragù is slow-cooked for 6 hours — unbelievable flavour!', created_at: '2026-11-10T12:00:00Z' },
-    { id: 202, name: 'Sarah Jenkins', rating: 5, comment: 'Our Friday family tradition. Crispy pizza crust, generous pasta bowls, and the staff treats you like family.', created_at: '2026-11-14T18:30:00Z' },
-    { id: 203, name: 'David & Michelle Tan', rating: 5, comment: 'Fair prices, generous portions, and the house tiramisu is an absolute masterpiece. Best Italian in Gosnells!', created_at: '2026-11-18T19:15:00Z' },
-  ];
+    ['dining-room', 'Our counter and dining room'],
+    ['sharing-platter', 'A platter to share'],
+    ['garlic-prawns-rice', 'Garlic prawns with rice'],
+  ].map(([photo, caption], i) => ({ id: 101 + i, image_url: `/static/photos/${photo}.webp`, caption, is_active: true, display_order: i + 1 }));
 
   form = this.fb.group({
     name: ['', Validators.required],
@@ -97,7 +117,19 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     comment: [''],
   });
 
+  has(section: Section) { return PAGE_SECTIONS[this.page].includes(section); }
+
   ngOnInit() {
+    this.seo.setPage(this.page);
+    if (this.isBrowser) this.searchQuery = this.route.snapshot.queryParamMap.get('q') ?? '';
+
+    // Show the prerendered data straight away, then refetch so edits made since the build appear.
+    const snapshot = this.transferState.get(SNAPSHOT_KEY, null);
+    if (snapshot) {
+      this.transferState.remove(SNAPSHOT_KEY);
+      this.applyData(snapshot);
+    }
+
     const homeRequest = typeof this.api.getPageHome === 'function'
       ? this.api.getPageHome()
       : forkJoin({
@@ -118,39 +150,59 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           reviews: this.api.getReviews().pipe(catchError(() => of([] as Review[]))),
         })
       )
-    ).subscribe((data: any) => {
-      const config    = data.config    ?? {};
-      const categories = data.categories ?? [];
-      const gallery   = data.gallery   ?? [];
-      const hours     = data.hours     ?? [];
-      const reviews   = data.reviews   ?? [];
-
-      this.config = config;
-      this.categories = categories.length ? categories : [];
-      if (this.categories.length) this.activeCatId = this.categories[0].id;
-      this.gallery = gallery.length ? gallery : this.DEFAULT_GALLERY;
-      this.hours = hours;
-      this.reviews = reviews.length ? reviews : this.DEFAULT_REVIEWS;
-      // 250ms gives Angular two CD cycles to render *ngFor items into DOM.
-      setTimeout(() => {
-        this.setupCatObserver();
-        document.querySelectorAll('.reveal:not(.revealed), .reveal-left:not(.revealed), .reveal-right:not(.revealed), .reveal-scale:not(.revealed)')
-          .forEach(el => this.observer?.observe(el));
-        // Fix cached-image race: if the browser already loaded an image before
-        // the (load) event listener was attached, the event never fires.
-        document.querySelectorAll<HTMLImageElement>('.card-img-wrap img').forEach(img => {
-          if (img.complete && img.naturalWidth > 0) {
-            const id = Number((img.closest('[data-item-id]') as HTMLElement)?.dataset['itemId']);
-            if (id) this.menuImageLoaded[id] = true;
-          }
-        });
-      }, 250);
+    ).subscribe((response: Partial<PageData>) => {
+      const data: PageData = {
+        config: response.config ?? {},
+        categories: response.categories ?? [],
+        gallery: response.gallery ?? [],
+        hours: response.hours ?? [],
+        reviews: response.reviews ?? [],
+      };
+      if (!this.isBrowser) this.transferState.set(SNAPSHOT_KEY, data);
+      // An empty menu means the refetch failed, so the snapshot is the better answer.
+      if (snapshot && (!data.categories.length || JSON.stringify(data) === JSON.stringify(snapshot))) return;
+      this.applyData(data);
     });
+  }
+
+  private applyData({ config, categories, gallery, hours, reviews }: PageData) {
+    this.config = config;
+    this.categories = categories;
+    if (this.categories.length) this.activeCatId = this.categories[0].id;
+    this.gallery = gallery.length ? gallery : this.DEFAULT_GALLERY;
+    this.hours = hours;
+    this.reviews = reviews;
+    this.seo.setStructuredData(this.page, config, hours, categories);
+    if (!this.isBrowser) return;
+    // 250ms gives Angular two CD cycles to render *ngFor items into DOM.
+    setTimeout(() => {
+      this.scrollToFragment();
+      this.setupCatObserver();
+      document.querySelectorAll('.reveal:not(.revealed), .reveal-left:not(.revealed), .reveal-right:not(.revealed), .reveal-scale:not(.revealed)')
+        .forEach(el => this.observer?.observe(el));
+      // Fix cached-image race: if the browser already loaded an image before
+      // the (load) event listener was attached, the event never fires.
+      document.querySelectorAll<HTMLImageElement>('.card-img-wrap img').forEach(img => {
+        if (img.complete && img.naturalWidth > 0) {
+          const id = Number((img.closest('[data-item-id]') as HTMLElement)?.dataset['itemId']);
+          if (id) this.menuImageLoaded[id] = true;
+        }
+      });
+    }, 250);
+  }
+
+  // A link such as /#reviews only lands correctly once the sections above it have rendered.
+  private scrollToFragment() {
+    const fragment = this.route.snapshot.fragment;
+    if (!fragment || this.fragmentHandled) return;
+    this.fragmentHandled = true;
+    document.getElementById(fragment)?.scrollIntoView({ block: 'start' });
   }
 
   private scrollHandler = () => { this.navScrolled = window.scrollY > 60; };
 
   ngAfterViewInit() {
+    if (!this.isBrowser) return;
     window.addEventListener('scroll', this.scrollHandler, { passive: true });
     this.observer = new IntersectionObserver(
       entries => entries.forEach(e => {
@@ -189,6 +241,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    if (!this.isBrowser) return;
     window.removeEventListener('scroll', this.scrollHandler);
     this.observer?.disconnect();
     this.catObserver?.disconnect();
@@ -244,7 +297,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   get name() { return this.config['restaurant_name'] || 'The Fanus Restaurant'; }
   get tagline() { return this.config['tagline'] || 'Honest Italian cooking, made fresh every day.'; }
-  get description() { return this.config['description'] || 'Pasta, pizza, burgers and grill classics served in the heart of Gosnells.'; }
+  get description() { return this.config['description'] || 'Pasta, risotto, burgers and grill classics served in the heart of Gosnells.'; }
   get address() { return this.config['address'] || '2310 Albany Hwy, Gosnells WA 6110'; }
   get phone() { return this.config['phone'] || '+61 411 074 381'; }
   get email() { return this.config['email'] || ''; }
@@ -261,6 +314,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   get locationLabel() { return this.config['location_label'] || 'Gosnells · Western Australia'; }
   get ctaText() { return this.config['cta_text'] || 'Call to Order'; }
+  get social() { return socialLinks(this.config); }
   get parkingInfo() { return this.config['parking_info'] || ''; }
 
   get directionsUrl() {
@@ -271,7 +325,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   get mapEmbedUrl(): SafeResourceUrl {
     // OpenStreetMap embed — no API key needed, works reliably
     // Coordinates for 2310 Albany Hwy, Gosnells WA 6110
-    const lat = -32.0781, lon = 115.9942;
+    const lat = -32.0734, lon = 116.0045;
     const bbox = `${lon - 0.008},${lat - 0.006},${lon + 0.008},${lat + 0.006}`;
     const url = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`;
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
@@ -280,19 +334,21 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   dayName(h: BusinessHour) { return DAYS[h.day_of_week]; }
 
   isToday(h: BusinessHour): boolean {
-    const day = (new Date().getDay() + 6) % 7; // Monday = 0
-    return h.day_of_week === day;
+    if (!this.isBrowser) return false;
+    return h.day_of_week === mondayIndex(perthNow().getUTCDay());
   }
 
   get openStatus(): { isOpen: boolean; label: string; detail: string } {
+    // "Open now" depends on the current time, so it must not be baked into prerendered HTML.
+    if (!this.isBrowser) return { isOpen: false, label: 'Opening hours', detail: 'See Visit & Hours' };
     if (!this.hours.length) return { isOpen: true, label: 'Open Today', detail: 'Serving fresh lunch & dinner' };
-    const now = new Date();
-    const day = (now.getDay() + 6) % 7;
+    const now = perthNow();
+    const day = mondayIndex(now.getUTCDay());
     const todayHour = this.hours.find(h => h.day_of_week === day);
     if (!todayHour || todayHour.is_closed || !todayHour.open_time || !todayHour.close_time) {
-      return { isOpen: false, label: 'Closed Today', detail: 'Reopens tomorrow' };
+      return { isOpen: false, label: 'Closed Today', detail: this.nextOpening(day) };
     }
-    const currentMins = now.getHours() * 60 + now.getMinutes();
+    const currentMins = now.getUTCHours() * 60 + now.getUTCMinutes();
     const [openH, openM] = todayHour.open_time.split(':').map(Number);
     const [closeH, closeM] = todayHour.close_time.split(':').map(Number);
     const openMins = openH * 60 + openM;
@@ -303,8 +359,36 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     } else if (currentMins < openMins) {
       return { isOpen: false, label: 'Opening Today', detail: `Doors open at ${todayHour.open_time}` };
     } else {
-      return { isOpen: false, label: 'Closed for the night', detail: 'See you tomorrow' };
+      return { isOpen: false, label: 'Closed for the night', detail: this.nextOpening(day) };
     }
+  }
+
+  private nextOpening(today: number): string {
+    for (let i = 1; i <= 7; i++) {
+      const next = this.hours.find(h => h.day_of_week === (today + i) % 7);
+      if (next && !next.is_closed && next.open_time) {
+        return `Reopens ${i === 1 ? 'tomorrow' : DAYS[next.day_of_week]} at ${next.open_time}`;
+      }
+    }
+    return 'Please call for opening times';
+  }
+
+  /** Opening hours for the date picked in the booking form, if any. */
+  private get bookingDay(): BusinessHour | undefined {
+    const date = this.form.value.date;
+    return date ? this.hours.find(h => h.day_of_week === mondayIndex(new Date(date + 'T00:00:00Z').getUTCDay())) : undefined;
+  }
+
+  get closedDayMessage(): string {
+    const day = this.bookingDay;
+    return day?.is_closed ? `We're closed on ${DAYS[day.day_of_week]}s. Please choose another day.` : '';
+  }
+
+  get availableTimeSlots(): string[] {
+    const day = this.bookingDay;
+    if (!day) return this.timeSlots;
+    if (day.is_closed) return [];
+    return this.timeSlots.filter(t => (!day.open_time || t >= day.open_time) && (!day.close_time || t < day.close_time));
   }
 
   get displayGallery(): GalleryImage[] {
@@ -313,12 +397,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get displayReviews(): Review[] {
-    return this.reviews.length ? this.reviews : this.DEFAULT_REVIEWS;
+    return this.reviews;
   }
 
   get averageRating(): number {
     const revs = this.displayReviews;
-    if (!revs.length) return 5.0;
+    if (!revs.length) return 0;
     const sum = revs.reduce((acc, r) => acc + r.rating, 0);
     return Math.round((sum / revs.length) * 10) / 10;
   }
@@ -335,26 +419,36 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getItemTags(item: MenuItem): { label: string; icon: string; cssClass: string }[] {
     const tags: { label: string; icon: string; cssClass: string }[] = [];
-    const n = item.name.toLowerCase();
-    const d = (item.description || '').toLowerCase();
-    if (n.includes('margherita') || n.includes('arrabbiata') || d.includes('tomato') || d.includes('basil')) {
+    // Only label a dish vegetarian when its own name says so: guessing from ingredients mislabels meat dishes.
+    if (/\b(veggie|vegetarian)\b/i.test(item.name)) {
       tags.push({ label: 'Vegetarian', icon: 'lucide:leaf', cssClass: 'badge-veg' });
     }
-    if (n.includes('arrabbiata') || n.includes('pepperoni') || d.includes('chilli') || d.includes('spicy')) {
+    if (/\b(chill?i|spicy|arr?abb?iata)\b/i.test(`${item.name} ${item.description || ''}`)) {
       tags.push({ label: 'Spicy', icon: 'lucide:flame', cssClass: 'badge-spicy' });
-    }
-    if (n.includes('bolognese') || n.includes('parmigiana') || n.includes('carbonara')) {
-      tags.push({ label: "Chef's Special", icon: 'lucide:award', cssClass: 'badge-chef' });
-    }
-    if (n.includes('wine')) {
-      tags.push({ label: 'Cellar Pick', icon: 'lucide:wine', cssClass: 'badge-wine' });
     }
     return tags;
   }
 
   scrollTo(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     this.mobileMenuOpen = false;
+    const isHome = this.page === 'home';
+    const el = id === 'top' && !isHome ? null : document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (!isHome) {
+      this.openSection(id);
+    }
+  }
+
+  private openSection(id: string) {
+    if (id === 'top') {
+      this.router.navigate(['/']);
+    } else if (!SECTION_ROUTES[id]) {
+      this.router.navigate(['/'], { fragment: id });
+    } else {
+      const q = id === 'menu' && this.searchQuery ? this.searchQuery : null;
+      this.router.navigate([SECTION_ROUTES[id]], { queryParams: { q } });
+    }
   }
 
   scrollToTop() {
@@ -362,6 +456,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   scrollToCat(cat: MenuCategory) {
+    if (!this.has('menu')) {
+      this.router.navigate(['/menu'], { fragment: 'cat-' + cat.id });
+      return;
+    }
     this.activeCatId = cat.id;
     document.getElementById('cat-' + cat.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => {
@@ -392,7 +490,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get menuItemCount() {
-    return this.categories.reduce((total, cat) => total + cat.items.length, 0);
+    return new Set(this.allItems.map(i => i.name)).size; // "Most Ordered" repeats dishes
   }
 
   private optimizeUnsplashUrl(url: string, w = 400, q = 65): string {
@@ -400,20 +498,16 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return url.split('?')[0] + `?auto=format&fit=crop&w=${w}&q=${q}`;
   }
 
-  menuItemImage(item: MenuItem, categoryName = ''): string {
-    if (item.image_url) return this.optimizeUnsplashUrl(this.resolveImageUrl(item.image_url));
-
-    const name = item.name.toLowerCase();
-    const category = categoryName.toLowerCase();
-    for (const key of Object.keys(this.MENU_IMAGES)) {
-      if (name.includes(key) || category.includes(key)) return this.MENU_IMAGES[key];
-    }
-    return this.DEFAULT_MENU_IMAGE;
+  /** The dish's own photo, or '' so the page shows an icon instead of a picture of some other dish. */
+  menuItemImage(item: MenuItem): string {
+    return item.image_url ? this.optimizeUnsplashUrl(this.resolveImageUrl(item.image_url)) : '';
   }
 
   resolveImageUrl(url: string): string {
     if (/^https?:\/\//i.test(url) || url.startsWith('//') || url.startsWith('data:')) return url;
-    return url.startsWith('/') ? `${API_URL}${url}` : `${API_URL}/${url}`;
+    // While prerendering, API_URL is the build machine's address; the public site is same-origin.
+    const base = this.isBrowser ? API_URL : '';
+    return url.startsWith('/') ? `${base}${url}` : `${base}/${url}`;
   }
 
   @HostListener('document:keydown.escape')
@@ -475,16 +569,19 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       }, 50);
       return;
     }
+    this.submitError = this.closedDayMessage;
+    if (this.submitError) return;
     this.submitting = true;
-    this.submitError = '';
     this.api.createReservation(this.form.value).subscribe({
-      next: () => {
+      next: reservation => {
         this.submitted = true;
         this.submitting = false;
-        this.bookingReference = 'FAN-' + Math.floor(1000 + Math.random() * 9000);
+        this.bookingReference = `FAN-${reservation.id}`;
       },
-      error: () => {
-        this.submitError = 'Something went wrong. Please call us directly on ' + this.phone;
+      error: err => {
+        // The API explains closed days and times in plain words; anything else gets the generic message.
+        const detail = err?.status === 422 && typeof err.error?.detail === 'string' ? err.error.detail : '';
+        this.submitError = detail || 'Something went wrong. Please call us directly on ' + this.phone;
         this.submitting = false;
       },
     });
@@ -503,13 +600,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.reviewSubmitting = true;
     this.reviewError = '';
     this.api.createReview({ name: name!, rating: rating!, comment: comment || undefined }).subscribe({
-      next: (r) => {
-        this.reviews = [r, ...this.reviews];
+      next: () => {
         this.reviewSubmitted = true;
         this.reviewSubmitting = false;
       },
       error: () => {
-        this.reviewError = 'Could not post review. Please try again.';
+        this.reviewError = 'Could not send your review. Please try again.';
         this.reviewSubmitting = false;
       },
     });

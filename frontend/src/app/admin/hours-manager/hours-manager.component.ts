@@ -1,6 +1,6 @@
 import { AdminShellComponent } from '@app/shared/admin-shell.component';
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ApiService, BusinessHour } from '../../core/services/api.service';
 
@@ -9,7 +9,7 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 @Component({
   selector: 'app-hours-manager',
   standalone: true,
-  imports: [AdminShellComponent, CommonModule, FormsModule],
+  imports: [AdminShellComponent, FormsModule],
   templateUrl: './hours-manager.component.html',
   styleUrl: './hours-manager.component.scss',
 })

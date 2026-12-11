@@ -1,12 +1,15 @@
 from enum import Enum
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Optional, List
-from datetime import datetime, date as date_type
+from datetime import datetime, date as date_type, timedelta, timezone
+
+# Western Australia has no daylight saving, so a fixed offset is always right.
+PERTH = timezone(timedelta(hours=8))
 
 
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=150)
-    password: str = Field(min_length=1, max_length=72)
+    password: str = Field(min_length=8, max_length=72)
 
     @field_validator("password")
     @classmethod
@@ -14,6 +17,11 @@ class LoginRequest(BaseModel):
         if len(value.encode("utf-8")) > 72:
             raise ValueError("Password must not exceed 72 bytes")
         return value
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=72)
+    new_password: str = Field(min_length=1, max_length=72)  # strength: auth.password_problem
 
 
 class LoginResult(BaseModel):
@@ -116,7 +124,7 @@ class ReservationCreate(BaseModel):
     email: EmailStr
     phone: Optional[str] = Field(None, max_length=30)
     date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
-    time: str = Field(pattern=r"^\d{2}:\d{2}$")
+    time: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     party_size: int = Field(ge=1, le=20)
     notes: Optional[str] = Field(None, max_length=1000)
 
@@ -124,13 +132,20 @@ class ReservationCreate(BaseModel):
     @classmethod
     def date_must_be_future(cls, v: str) -> str:
         parsed = date_type.fromisoformat(v)
-        if parsed < date_type.today():
+        if parsed < datetime.now(PERTH).date():
             raise ValueError("Reservation date must be today or in the future")
         return v
 
 
-class ReservationOut(ReservationCreate):
+class ReservationOut(BaseModel):
     id: int
+    name: str = Field(min_length=1, max_length=200)
+    email: EmailStr
+    phone: Optional[str] = Field(None, max_length=30)
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    time: str = Field(pattern=r"^\d{2}:\d{2}$")
+    party_size: int = Field(ge=1, le=20)
+    notes: Optional[str] = Field(None, max_length=1000)
     status: str
     created_at: datetime
     model_config = {"from_attributes": True}
@@ -157,3 +172,11 @@ class ReviewOut(ReviewCreate):
     id: int
     created_at: datetime
     model_config = {"from_attributes": True}
+
+
+class ReviewAdminOut(ReviewOut):
+    is_approved: bool
+
+
+class ReviewApproval(BaseModel):
+    is_approved: bool

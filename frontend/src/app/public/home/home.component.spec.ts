@@ -81,19 +81,20 @@ describe('HomeComponent', () => {
     expect(card.querySelector('.card-price')).not.toBeNull();
   });
 
-  it('menu card should show an image with fallback when item has no image_url', () => {
-    const image = fixture.nativeElement.querySelector('.card-img-wrap img') as HTMLImageElement;
-    expect(image).not.toBeNull();
-    expect(image.getAttribute('src')).toContain('images.unsplash.com');
+  it('menu card should show an icon, not a stock photo, when item has no image_url', () => {
+    const card = fixture.nativeElement.querySelector('.card-img-wrap') as HTMLElement;
+    expect(card.querySelector('img')).toBeNull();
+    expect(card.querySelector('.card-img-placeholder.no-photo')).not.toBeNull();
   });
+
 
   it('menuItemImage should use uploaded image URLs and resolve relative paths', () => {
     const item = { ...MOCK_CATEGORIES[0].items[0] };
-    expect(component.menuItemImage(item, 'Pizza')).toContain('images.unsplash.com');
+    expect(component.menuItemImage(item)).toBe('');
     item.image_url = '/static/uploads/menu/pizza.png';
-    expect(component.menuItemImage(item, 'Pizza')).toBe('http://localhost:8000/static/uploads/menu/pizza.png');
+    expect(component.menuItemImage(item)).toBe('http://localhost:8001/static/uploads/menu/pizza.png');
     item.image_url = 'https://example.com/pizza.png';
-    expect(component.menuItemImage(item, 'Pizza')).toBe('https://example.com/pizza.png');
+    expect(component.menuItemImage(item)).toBe('https://example.com/pizza.png');
   });
 
   it('menu card price should include A$ prefix', () => {
@@ -280,7 +281,7 @@ describe('HomeComponent', () => {
   it('logoUrl should resolve a relative configured image URL', () => {
     component.config['logo_url'] = '/static/uploads/logo.png';
 
-    expect(component.logoUrl).toBe('http://localhost:8000/static/uploads/logo.png');
+    expect(component.logoUrl).toBe('http://localhost:8001/static/uploads/logo.png');
   });
 
   it('logoUrl should preserve an absolute configured image URL', () => {
@@ -292,7 +293,7 @@ describe('HomeComponent', () => {
   it('heroImg should resolve a relative configured image URL', () => {
     component.config['hero_image_url'] = 'static/uploads/hero.jpg';
 
-    expect(component.heroImg).toBe('http://localhost:8000/static/uploads/hero.jpg');
+    expect(component.heroImg).toBe('http://localhost:8001/static/uploads/hero.jpg');
   });
 
   it('heroImg should use an optimized fallback when no image is configured', () => {
@@ -324,5 +325,13 @@ describe('HomeComponent', () => {
   it('should provide crawlable hrefs for all in-page navigation links', () => {
     const anchors = fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>;
     anchors.forEach(anchor => expect(anchor.getAttribute('href')).toBeTruthy());
+  });
+
+  it('labels a dish vegetarian only when its name says so', () => {
+    const tags = (name: string, description: string) =>
+      component.getItemTags({ ...MOCK_CATEGORIES[0].items[0], name, description }).map(t => t.label);
+    expect(tags('Beef Ragu', 'Slow-cooked beef in tomato and basil sauce')).toEqual([]);
+    expect(tags('Veggie Penne', 'Olives in creamy sauce')).toEqual(['Vegetarian']);
+    expect(tags('Chili Prawn Pasta', 'Prawns in napolitana sauce')).toEqual(['Spicy']);
   });
 });

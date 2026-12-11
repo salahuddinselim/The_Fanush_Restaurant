@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from .. import models, schemas
 from ..auth import (
-    verify_password, create_access_token, decode_token,
+    verify_password, hash_password, password_problem, create_session_token, decode_token,
     COOKIE_NAME, ACCESS_TOKEN_EXPIRE_MINUTES, get_current_user,
 )
 from ..limiter import limiter
@@ -54,6 +54,18 @@ def _secure_cookies() -> bool:
     )
 
 
+def _set_session_cookie(response: Response, user: models.User) -> None:
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=create_session_token(user),
+        httponly=True,
+        samesite="strict",
+        secure=_secure_cookies(),
+        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        path="/",
+    )
+
+
 @router.post("/login", response_model=schemas.LoginResult)
 @limiter.limit("5/minute")
 def login(
@@ -80,16 +92,7 @@ def login(
     ).delete(synchronize_session=False)
     db.commit()
 
-    token = create_access_token({"sub": user.username})
-    response.set_cookie(
-        key=COOKIE_NAME,
-        value=token,
-        httponly=True,
-        samesite="strict",
-        secure=_secure_cookies(),
-        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        path="/",
-    )
+    _set_session_cookie(response, user)
     logger.info("Successful login username=%s ip=%s", user.username, _client_ip(request))
     # The token is deliberately NOT returned in the body: it stays in the
     # HttpOnly cookie so client-side scripts cannot read it.
@@ -100,6 +103,31 @@ def login(
 @limiter.limit("60/minute")
 def me(request: Request, current_user: models.User = Depends(get_current_user)):
     return {"username": current_user.username}
+
+
+@router.post("/change-password")
+@limiter.limit("5/minute")
+def change_password(
+    request: Request,
+    body: schemas.PasswordChange,
+    response: Response,
+    db: Session = Depends(get_db),
+    user: models.User = Depends(get_current_user),
+):
+    if not verify_password(body.current_password, user.hashed_password):
+        logger.warning("Password change refused username=%s ip=%s", user.username, _client_ip(request))
+        raise HTTPException(status_code=400, detail="Your current password is not correct")
+    if problem := password_problem(body.new_password):
+        raise HTTPException(status_code=400, detail=problem)
+    if body.new_password == body.current_password:
+        raise HTTPException(status_code=400, detail="Choose a password that is different from the current one")
+    user.hashed_password = hash_password(body.new_password)
+    db.commit()
+    db.refresh(user)
+    # Every other session is now invalid; keep this one signed in.
+    _set_session_cookie(response, user)
+    logger.info("Password changed username=%s ip=%s", user.username, _client_ip(request))
+    return {"detail": "Password changed"}
 
 
 @router.post("/logout")

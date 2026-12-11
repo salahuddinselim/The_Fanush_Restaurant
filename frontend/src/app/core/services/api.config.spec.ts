@@ -44,8 +44,8 @@ describe('getApiUrl', () => {
   });
 
   it('uses the localhost backend during local development', () => {
-    expect(getApiUrl('localhost')).toBe('http://localhost:8000');
-    expect(getApiUrl('127.0.0.1')).toBe('http://localhost:8000');
+    expect(getApiUrl('localhost')).toBe('http://localhost:8001');
+    expect(getApiUrl('127.0.0.1')).toBe('http://localhost:8001');
   });
 
   it('uses a same-origin API outside local development', () => {

@@ -15,7 +15,35 @@ logger = logging.getLogger("restaurant.security")
 @router.get("", response_model=List[schemas.ReviewOut])
 @router.get("/", response_model=List[schemas.ReviewOut])
 def get_reviews(db: Session = Depends(get_db)):
+    return (
+        db.query(models.Review)
+        .filter(models.Review.is_approved == True)
+        .order_by(models.Review.created_at.desc())
+        .limit(100)
+        .all()
+    )
+
+
+@router.get("/all", response_model=List[schemas.ReviewAdminOut])
+def get_all_reviews(db: Session = Depends(get_db), _user: models.User = Depends(get_current_user)):
     return db.query(models.Review).order_by(models.Review.created_at.desc()).all()
+
+
+@router.put("/{review_id}", response_model=schemas.ReviewAdminOut)
+def set_review_approval(
+    review_id: int,
+    body: schemas.ReviewApproval,
+    db: Session = Depends(get_db),
+    _user: models.User = Depends(get_current_user),
+):
+    review = db.get(models.Review, review_id)
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    review.is_approved = body.is_approved
+    db.commit()
+    db.refresh(review)
+    logger.info("Review id=%s approved=%s by user=%s", review_id, body.is_approved, _user.username)
+    return review
 
 
 @router.post("", response_model=schemas.ReviewOut, status_code=201)

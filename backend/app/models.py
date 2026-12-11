@@ -83,4 +83,5 @@ class Review(Base):
     name = Column(String, nullable=False)
     rating = Column(Integer, nullable=False)   # 1–5
     comment = Column(Text, nullable=True)
+    is_approved = Column(Boolean, default=False, nullable=False)  # shown publicly only once staff approve it
     created_at = Column(DateTime, default=datetime.utcnow)

@@ -1,19 +1,26 @@
 <app-admin-shell>
-    <div class="admin-topbar">
-      <h1 class="admin-page-title">Site Settings <span>Restaurant info, hero content &amp; contact</span></h1>
-    </div>
-    <div *ngIf="loadError" class="load-error">{{ loadError }}</div>
-    <div class="admin-card">
-      <div class="admin-card-header"><h3>Restaurant Details</h3></div>
-      <div class="settings-grid">
-        <div *ngFor="let f of fields" class="field">
+  <div class="admin-topbar">
+    <h1 class="admin-page-title">Site Settings <span>Restaurant info, hero content &amp; contact</span></h1>
+  </div>
+  @if (loadError) {
+    <div class="load-error">{{ loadError }}</div>
+  }
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Restaurant Details</h3></div>
+    <div class="settings-grid">
+      @for (f of fields; track f) {
+        <div class="field">
           <label>{{ f.label }}</label>
           <input type="text" [(ngModel)]="values[f.key]" [placeholder]="f.label">
         </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:14px;margin-top:8px">
-        <button class="btn gold" (click)="save()" [disabled]="loading" style="min-width:140px">Save Changes</button>
-        <span *ngIf="saved" class="inline-success">✓ Saved successfully</span>
-      </div>
+      }
     </div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:8px">
+      <button class="btn gold" (click)="save()" [disabled]="loading" style="min-width:140px">Save Changes</button>
+      @if (saved) {
+        <span class="inline-success">✓ Saved successfully</span>
+      }
+    </div>
+  </div>
+  <app-change-password></app-change-password>
 </app-admin-shell>

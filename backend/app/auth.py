@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import os
 import uuid
 from pathlib import Path
@@ -44,6 +46,21 @@ def _password_bytes(password: str) -> bytes:
     return raw
 
 
+def password_problem(password: str) -> Optional[str]:
+    """Why a new admin password is too weak, or None if it is acceptable."""
+    if len(password) < 12 or len(password.encode("utf-8")) > BCRYPT_MAX_BYTES:
+        return "The password must be 12 to 72 characters long"
+    missing = [
+        label for label, found in (
+            ("an uppercase letter", any(c.isupper() for c in password)),
+            ("a lowercase letter", any(c.islower() for c in password)),
+            ("a number", any(c.isdecimal() for c in password)),
+            ("a special character such as ! or #", any(not c.isalnum() and not c.isspace() for c in password)),
+        ) if not found
+    ]
+    return "The password also needs " + ", ".join(missing) if missing else None
+
+
 def verify_password(plain: str, hashed: str) -> bool:
     try:
         return _bcrypt.checkpw(_password_bytes(plain), hashed.encode())
@@ -60,6 +77,15 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
     to_encode.update({"exp": expire, "jti": str(uuid.uuid4())})
     return _jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def _password_stamp(user: models.User) -> str:
+    """Changes whenever the password does, so a password change ends every older session."""
+    return hmac.new(SECRET_KEY.encode(), user.hashed_password.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def create_session_token(user: models.User) -> str:
+    return create_access_token({"sub": user.username, "pw": _password_stamp(user)})
 
 
 def decode_token(token: str) -> dict:
@@ -93,4 +119,6 @@ def get_current_user(
     user = db.query(models.User).filter(models.User.username == username).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+    if not hmac.compare_digest(str(payload.get("pw", "")), _password_stamp(user)):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session has expired")
     return user

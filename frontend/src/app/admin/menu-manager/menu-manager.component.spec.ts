@@ -28,6 +28,7 @@ function buildApiSpy(): jasmine.SpyObj<ApiService> {
   const spy = jasmine.createSpyObj<ApiService>('ApiService', [
     'getAllCategories',
     'createCategory',
+    'updateCategory',
     'deleteCategory',
     'createItem',
     'updateItem',
@@ -37,6 +38,7 @@ function buildApiSpy(): jasmine.SpyObj<ApiService> {
   ]);
   spy.getAllCategories.and.returnValue(of(makeCategories()));
   spy.createCategory.and.returnValue(of(makeCategories()[0]));
+  spy.updateCategory.and.returnValue(of(makeCategories()[0]));
   spy.deleteCategory.and.returnValue(of({}));
   spy.createItem.and.returnValue(of(makeCategories()[0].items[0]));
   spy.updateItem.and.returnValue(of(makeCategories()[0].items[0]));
@@ -249,5 +251,10 @@ describe('MenuManagerComponent', () => {
     const signOut = fixture.nativeElement.querySelector('.sidebar-footer a:last-child') as HTMLAnchorElement;
     signOut.click();
     expect(navigateSpy).toHaveBeenCalledWith(['/admin/login']);
+  });
+
+  it('shows or hides a category on the public site', () => {
+    component.toggleCategory(component.categories[0]);
+    expect(apiSpy.updateCategory).toHaveBeenCalledWith(1, { is_active: false });
   });
 });

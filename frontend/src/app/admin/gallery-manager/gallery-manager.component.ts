@@ -1,6 +1,6 @@
 import { AdminShellComponent } from '@app/shared/admin-shell.component';
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { ApiService, GalleryImage, API_URL } from '../../core/services/api.service';
@@ -8,7 +8,7 @@ import { ApiService, GalleryImage, API_URL } from '../../core/services/api.servi
 @Component({
   selector: 'app-gallery-manager',
   standalone: true,
-  imports: [AdminShellComponent, CommonModule, FormsModule],
+  imports: [AdminShellComponent, FormsModule],
   templateUrl: './gallery-manager.component.html',
   styleUrl: './gallery-manager.component.scss',
 })

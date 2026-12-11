@@ -25,12 +25,16 @@
     <!-- Brand -->
     <a href="#top" class="brand" (click)="$event.preventDefault(); scrollTo('top'); clearSearch()" style="cursor:pointer">
       <span class="brand-mark">
-        <img *ngIf="logoUrl" [src]="logoUrl" [alt]="name" class="brand-logo-img">
-        <span *ngIf="!logoUrl" class="brand-letter">F</span>
+        @if (logoUrl) {
+          <img [src]="logoUrl" [alt]="name" class="brand-logo-img">
+        }
+        @if (!logoUrl) {
+          <span class="brand-letter">F</span>
+        }
       </span>
       <span class="brand-text">
         <b class="brand-name">{{ name }}</b>
-        <small class="brand-sub">Italian Kitchen &amp; Wood-Fired Pizza</small>
+        <small class="brand-sub">Italian Kitchen &amp; Grill</small>
       </span>
     </a>
 
@@ -41,7 +45,7 @@
         <input
           type="text"
           class="nav-search-input"
-          placeholder="Search pasta, pizza, grill…"
+          placeholder="Search pasta, burgers, grill…"
           [value]="searchQuery"
           (input)="onSearchInput($any($event.target).value)"
           (focus)="showSuggestions = searchSuggestions.length > 0"
@@ -52,27 +56,33 @@
           [attr.aria-expanded]="showSuggestions"
           aria-controls="nav-search-suggestions"
           aria-haspopup="listbox"
-        >
-        <button *ngIf="searchQuery" class="search-clear" (click)="clearSearch()" aria-label="Clear search">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
+          >
+        @if (searchQuery) {
+          <button class="search-clear" (click)="clearSearch()" aria-label="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        }
       </div>
-      <div id="nav-search-suggestions" class="search-suggestions" role="listbox" *ngIf="showSuggestions" aria-label="Search suggestions">
-        <button role="option" *ngFor="let s of searchSuggestions" (mousedown)="selectSuggestion(s)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          {{ s }}
-        </button>
-      </div>
+      @if (showSuggestions) {
+        <div id="nav-search-suggestions" class="search-suggestions" role="listbox" aria-label="Search suggestions">
+          @for (s of searchSuggestions; track s) {
+            <button role="option" (mousedown)="selectSuggestion(s)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              {{ s }}
+            </button>
+          }
+        </div>
+      }
     </div>
 
     <!-- Desktop nav links -->
     <nav class="navlinks">
       <a href="#about" (click)="$event.preventDefault(); scrollTo('about')">About</a>
       <a href="#gallery" (click)="$event.preventDefault(); scrollTo('gallery')">Ambiance</a>
-      <a href="#menu" (click)="$event.preventDefault(); scrollTo('menu')">Menu</a>
-      <a href="#visit" (click)="$event.preventDefault(); scrollTo('visit')">Visit &amp; Hours</a>
+      <a href="/menu" (click)="$event.preventDefault(); scrollTo('menu')">Menu</a>
+      <a href="/visit" (click)="$event.preventDefault(); scrollTo('visit')">Visit &amp; Hours</a>
       <a href="#reviews" (click)="$event.preventDefault(); scrollTo('reviews')">Reviews</a>
-      <a href="#reservation" (click)="$event.preventDefault(); scrollTo('reservation')" class="btn nav-book-btn">
+      <a href="/book" (click)="$event.preventDefault(); scrollTo('reservation')" class="btn nav-book-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
         Book Table
       </a>
@@ -101,27 +111,33 @@
         [value]="searchQuery"
         (input)="onSearchInput($any($event.target).value)"
         aria-label="Search menu"
-      >
-      <button *ngIf="searchQuery" (click)="clearSearch()" aria-label="Clear search">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
+        >
+      @if (searchQuery) {
+        <button (click)="clearSearch()" aria-label="Clear search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      }
     </div>
     <div class="mobile-links">
       <a href="#about" (click)="$event.preventDefault(); scrollTo('about'); mobileMenuOpen=false">About</a>
       <a href="#gallery" (click)="$event.preventDefault(); scrollTo('gallery'); mobileMenuOpen=false">Ambiance &amp; Gallery</a>
-      <a href="#menu" (click)="$event.preventDefault(); scrollTo('menu'); mobileMenuOpen=false">Menu</a>
-      <a href="#visit" (click)="$event.preventDefault(); scrollTo('visit'); mobileMenuOpen=false">Visit &amp; Hours</a>
+      <a href="/menu" (click)="$event.preventDefault(); scrollTo('menu'); mobileMenuOpen=false">Menu</a>
+      <a href="/visit" (click)="$event.preventDefault(); scrollTo('visit'); mobileMenuOpen=false">Visit &amp; Hours</a>
       <a href="#reviews" (click)="$event.preventDefault(); scrollTo('reviews'); mobileMenuOpen=false">Guest Reviews</a>
-      <a href="#reservation" (click)="$event.preventDefault(); scrollTo('reservation'); mobileMenuOpen=false" class="mobile-highlight">Reserve a Table</a>
+      <a href="/book" (click)="$event.preventDefault(); scrollTo('reservation'); mobileMenuOpen=false" class="mobile-highlight">Reserve a Table</a>
     </div>
-    <div class="mobile-cats" *ngIf="categories.length">
-      <p class="cats-label">Menu Categories</p>
-      <div class="cats-grid">
-        <a href="#menu" *ngFor="let c of categories" (click)="$event.preventDefault(); scrollToCat(c); mobileMenuOpen=false" [class.active]="activeCatId === c.id">{{ c.name }}</a>
+    @if (categories.length) {
+      <div class="mobile-cats">
+        <p class="cats-label">Menu Categories</p>
+        <div class="cats-grid">
+          @for (c of categories; track c.id) {
+            <a href="/menu" (click)="$event.preventDefault(); scrollToCat(c); mobileMenuOpen=false" [class.active]="activeCatId === c.id">{{ c.name }}</a>
+          }
+        </div>
       </div>
-    </div>
+    }
     <div class="mobile-cta-row">
-      <a href="#reservation" (click)="$event.preventDefault(); scrollTo('reservation'); mobileMenuOpen=false" class="mobile-book-btn">
+      <a href="/book" (click)="$event.preventDefault(); scrollTo('reservation'); mobileMenuOpen=false" class="mobile-book-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
         Book a Table
       </a>
@@ -133,675 +149,781 @@
   </div>
 </header>
 
-<div class="mobile-backdrop" *ngIf="mobileMenuOpen" (click)="mobileMenuOpen = false" aria-hidden="true"></div>
+@if (mobileMenuOpen) {
+  <div class="mobile-backdrop" (click)="mobileMenuOpen = false" aria-hidden="true"></div>
+}
 
 <main id="top">
 
   <!-- HERO -->
-  <section class="hero">
-    <div class="hero-bg-container">
-      <img class="hero-bg"
-        [src]="heroImg"
-        [srcset]="heroImgMobile + ' 800w, ' + heroImg + ' 1200w'"
-        sizes="100vw"
-        [alt]="name + ' dining room'"
-        fetchpriority="high">
-<div class="hero-overlay"></div>
-    </div>
-    <div class="wrap hero-body">
-        <h1 class="hero-title">{{ tagline }}</h1>
-      <p class="lead">{{ description }}</p>
-
-      <div class="hero-cta-row">
-        <button (click)="$event.preventDefault(); scrollTo('reservation')" class="btn btn-gold-glow">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-          Reserve a Table
-        </button>
-        <button (click)="$event.preventDefault(); scrollTo('menu')" class="btn ghost-white">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg>
-          View Full Menu
-        </button>
+  @if (page === 'home') {
+    <section class="hero">
+      <div class="hero-bg-container">
+        <img class="hero-bg"
+          [src]="heroImg"
+          [srcset]="heroImgMobile + ' 800w, ' + heroImg + ' 1200w'"
+          sizes="100vw"
+          alt=""
+          fetchpriority="high">
+        <div class="hero-overlay"></div>
       </div>
+      <div class="wrap hero-body">
+        <h1 class="hero-title">Italian Restaurant in Gosnells, WA</h1>
+        <p class="hero-tagline">{{ tagline }}</p>
+        <p class="lead">{{ description }}</p>
+        <div class="hero-cta-row">
+          <button (click)="$event.preventDefault(); scrollTo('reservation')" class="btn btn-gold-glow">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            Reserve a Table
+          </button>
+          <button (click)="$event.preventDefault(); scrollTo('menu')" class="btn ghost-white">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg>
+            View Full Menu
+          </button>
+        </div>
+      </div>
+      <!-- Scroll Down Indicator -->
+      <a href="#about" (click)="$event.preventDefault(); scrollTo('about')" class="hero-scroll-indicator" aria-label="Explore about section">
+        <span class="scroll-mouse">
+          <span class="scroll-wheel"></span>
+        </span>
+        <span class="scroll-label">Explore</span>
+      </a>
+    </section>
+  }
 
-    </div>
-
-    <!-- Scroll Down Indicator -->
-    <a href="#about" (click)="$event.preventDefault(); scrollTo('about')" class="hero-scroll-indicator" aria-label="Explore about section">
-      <span class="scroll-mouse">
-        <span class="scroll-wheel"></span>
-      </span>
-      <span class="scroll-label">Explore</span>
-    </a>
-  </section>
+  <!-- SUB-PAGE HEADER -->
+  @if (page !== 'home') {
+    <section class="hero page-head">
+      <div class="wrap hero-body">
+        @switch (page) {
+          @case ('menu') {
+            <h1 class="hero-title">Our Menu in Gosnells</h1>
+            <p class="lead">Pasta, risotto, burgers, grill and sides, all with prices. Dine in, or call {{ phone }} to order.</p>
+          }
+          @case ('book') {
+            <h1 class="hero-title">Book a Table in Gosnells</h1>
+            <p class="lead">Choose your group size, date and time. Prefer to talk? Call {{ phone }}.</p>
+          }
+          @case ('visit') {
+            <h1 class="hero-title">Opening Hours, Parking &amp; Directions</h1>
+            <p class="lead">{{ address }}.@if (parkingInfo) {
+              {{ parkingInfo }}.
+            }</p>
+          }
+        }
+        <nav class="page-head-links" aria-label="Related pages">
+          @if (page !== 'menu') {
+            <a routerLink="/menu">See the menu</a>
+          }
+          @if (page !== 'book') {
+            <a routerLink="/book">Book a table</a>
+          }
+          @if (page !== 'visit') {
+            <a routerLink="/visit">Hours &amp; directions</a>
+          }
+        </nav>
+      </div>
+    </section>
+  }
 
   <!-- ABOUT -->
-  <section class="about-section" id="about">
-    <div class="wrap about-grid">
-      <div class="about-imgs reveal-left">
-        <div class="about-img-frame primary">
-          <img [src]="ABOUT_IMGS[0]" alt="Fresh pasta with slow-cooked ragu" width="600" height="450" loading="lazy">
-          <div class="img-badge-floating">
-            <span class="badge-num">100%</span>
-            <span class="badge-lbl">Handmade Daily</span>
+  @if (has('about')) {
+    <section class="about-section" id="about">
+      <div class="wrap about-grid">
+        <div class="about-imgs reveal-left">
+          <div class="about-img-frame primary">
+            <img [src]="resolveImageUrl(ABOUT_IMGS[0])" alt="Plates of pasta, prawns, salad and calamari on a table" width="600" height="450" loading="lazy">
+          </div>
+          <div class="about-img-frame sub-1">
+            <img [src]="resolveImageUrl(ABOUT_IMGS[1])" alt="Creamy garlic prawns with rice and lemon" width="600" height="400" loading="lazy">
+          </div>
+          <div class="about-img-frame sub-2">
+            <img [src]="resolveImageUrl(ABOUT_IMGS[2])" alt="Sharing platter with wings, prawns, beef, chips and salad" width="600" height="400" loading="lazy">
           </div>
         </div>
-        <div class="about-img-frame sub-1">
-          <img [src]="ABOUT_IMGS[1]" alt="Crispy chicken parmigiana" width="600" height="400" loading="lazy">
-        </div>
-        <div class="about-img-frame sub-2">
-          <img [src]="ABOUT_IMGS[2]" alt="Wood-fired artisanal pizza" width="600" height="400" loading="lazy">
-        </div>
-      </div>
-      <div class="about-copy reveal-right">
-        <span class="eyebrow alt">Authentic Cucina Italiana</span>
-        <h2>A neighbourhood table with a generous Italian heart</h2>
-        <p>The Fanus Restaurant brings together time-honoured Italian culinary craftsmanship with the warm, relaxed hospitality of Western Australia. From 6-hour braised beef ragù and handmade gnocchi to crisp wood-fired pizza and golden chicken parmigianas, every dish is cooked to order from scratch.</p>
-        <p>Whether you are dining in for a romantic dinner, gathering the whole family for Sunday lunch, or collecting a Friday night takeaway feast — you will always receive generous portions, honest prices, and a welcoming smile on Albany Highway.</p>
-
-        <div class="about-highlights">
-          <div class="hl-item">
-            <span class="hl-icon"><app-icon name="flame" width="20" height="20"></app-icon></span>
-            <div>
-              <b>Wood-Fired &amp; Fresh</b>
-              <small>Cooked over high heat with authentic crust</small>
+        <div class="about-copy reveal-right">
+          <span class="eyebrow alt">Our Story</span>
+          <h2>A neighbourhood table with a generous Italian heart</h2>
+          <p>The Fanus Restaurant serves Italian favourites and grill classics in a relaxed room on Albany Highway. Think five-hour beef ragu with fettuccine, creamy garlic prawns, homemade arancini, crumbed parma chicken and burgers in brioche buns.</p>
+          <p>Come in for a quiet dinner, bring the whole family, or call ahead and pick up something for home. Every dish and price is on the menu below.</p>
+          <div class="about-highlights">
+            <div class="hl-item">
+              <span class="hl-icon"><app-icon name="flame" width="20" height="20"></app-icon></span>
+              <div>
+                <b>Cooked to Order</b>
+                <small>Your meal is made when you order it</small>
+              </div>
             </div>
           </div>
         </div>
-
       </div>
-    </div>
-  </section>
+    </section>
+  }
 
   <!-- AMBIANCE & GALLERY SECTION -->
-  <section class="gallery-section" id="gallery">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="eyebrow alt">Moments &amp; Ambiance</span>
-        <h2>Inside {{ name }}</h2>
-        <p>Take a glimpse into our kitchen, dining room, and artisanal dishes.</p>
-      </div>
-
-      <div class="gallery-grid reveal-scale">
-        <div
-          *ngFor="let img of displayGallery; let i = index"
-          class="gallery-item"
-          (click)="openLightbox(img, i)"
-          tabindex="0"
-          (keydown.enter)="openLightbox(img, i)"
-          [attr.aria-label]="img.caption || 'View gallery photo ' + (i + 1)"
-        >
-          <div class="gallery-img-wrap">
-            <img [src]="resolveImageUrl(img.image_url)" [alt]="img.caption || 'Restaurant image'" loading="lazy">
-            <div class="gallery-overlay">
-              <span class="gallery-zoom-ic"><app-icon name="maximize-2" width="22" height="22"></app-icon></span>
-              <p class="gallery-caption">{{ img.caption || 'The Fanus Experience' }}</p>
+  @if (has('gallery')) {
+    <section class="gallery-section" id="gallery">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="eyebrow alt">Moments &amp; Ambiance</span>
+          <h2>Inside {{ name }}</h2>
+          <p>A look at our dining room and our dishes.</p>
+        </div>
+        <div class="gallery-grid reveal-scale">
+          @for (img of displayGallery; track img.id; let i = $index) {
+            <div
+              class="gallery-item"
+              (click)="openLightbox(img, i)"
+              tabindex="0"
+              (keydown.enter)="openLightbox(img, i)"
+              [attr.aria-label]="img.caption || 'View gallery photo ' + (i + 1)"
+              >
+              <div class="gallery-img-wrap">
+                <img [src]="resolveImageUrl(img.image_url)" [alt]="img.caption || 'Restaurant image'" loading="lazy">
+                <div class="gallery-overlay">
+                  <span class="gallery-zoom-ic"><app-icon name="maximize-2" width="22" height="22"></app-icon></span>
+                  <p class="gallery-caption">{{ img.caption || 'The Fanus Experience' }}</p>
+                </div>
+              </div>
             </div>
-          </div>
+          }
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  }
 
   <!-- MENU -->
-  <section class="menu-section" id="menu">
-    <!-- Sticky category navigation -->
-    <div class="cat-sticky-bar" *ngIf="categories.length && !searchQuery">
-      <div class="wrap cat-scroll-track">
-        <button
-          *ngFor="let cat of categories"
-          [class.active]="activeCatId === cat.id"
-          (click)="scrollToCat(cat)"
-          [attr.aria-pressed]="activeCatId === cat.id"
-          [attr.data-count]="cat.items.length">
-          <span class="cat-btn-ic"><app-icon [name]="getCategoryIcon(cat.name)" width="18" height="18" aria-hidden="true"></app-icon></span>
-          <span class="cat-btn-name">{{ cat.name }}</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="wrap menu-wrap">
-      <div class="menu-head reveal">
-        <div>
-          <span class="eyebrow alt">Handcrafted Menu</span>
-          <h2>Fresh from the Kitchen</h2>
-          <p>Every dish is prepared upon order using quality local produce.</p>
+  @if (has('menu')) {
+    <section class="menu-section" id="menu">
+      <!-- Sticky category navigation -->
+      @if (categories.length && !searchQuery) {
+        <div class="cat-sticky-bar">
+          <div class="wrap cat-scroll-track">
+            @for (cat of categories; track cat.id) {
+              <button
+                [class.active]="activeCatId === cat.id"
+                (click)="scrollToCat(cat)"
+                [attr.aria-pressed]="activeCatId === cat.id"
+                [attr.data-count]="cat.items.length">
+                <span class="cat-btn-ic"><app-icon [name]="getCategoryIcon(cat.name)" width="18" height="18" aria-hidden="true"></app-icon></span>
+                <span class="cat-btn-name">{{ cat.name }}</span>
+              </button>
+            }
+          </div>
         </div>
-        <div class="menu-header-meta">
-          <span class="menu-count">
-            <app-icon name="utensils" width="14" height="14"></app-icon>
-            {{ menuItemCount }} Dishes Available
-          </span>
+      }
+      <div class="wrap menu-wrap">
+        <div class="menu-head reveal">
+          <div>
+            <span class="eyebrow alt">Handcrafted Menu</span>
+            <h2>Fresh from the Kitchen</h2>
+            <p>Every dish is cooked to order. Prices are in Australian dollars.</p>
+          </div>
+          <div class="menu-header-meta">
+            <span class="menu-count">
+              <app-icon name="utensils" width="14" height="14"></app-icon>
+              {{ menuItemCount }} Dishes Available
+            </span>
+          </div>
         </div>
-      </div>
-
-      <div *ngFor="let cat of filteredCategories" class="menu-block" [id]="'cat-' + cat.id">
-        <div class="cat-heading">
-          <span class="cat-heading-icon" aria-hidden="true"><app-icon [name]="getCategoryIcon(cat.name)" width="24" height="24"></app-icon></span>
-          <h3>{{ cat.name }}</h3>
-          <span class="cat-heading-count">{{ cat.items.length }}</span>
-        </div>
-
-        <div class="items-grid">
-          <article
-            *ngFor="let item of cat.items"
-            class="menu-card"
-            tabindex="0"
-            [attr.aria-label]="item.name + ' — A$' + item.price.toFixed(2)"
-            [attr.data-item-id]="item.id"
-            (click)="openMenuItem(item)"
-            (keydown.enter)="openMenuItem(item)"
-            style="cursor:pointer"
-          >
-            <div class="card-img-wrap">
-              <div *ngIf="!menuImageLoaded[item.id]" class="card-img-placeholder" aria-hidden="true">
-                <app-icon [name]="getCategoryIcon(cat.name)" width="44" height="44"></app-icon>
-              </div>
-              <img
-                [src]="menuItemImage(item, cat.name)"
-                [alt]="item.name"
-                width="400"
-                height="225"
-                loading="lazy"
-                [class.loaded]="menuImageLoaded[item.id]"
-                (load)="onMenuImageLoad(item.id)"
-                (error)="onMenuImageError(item.id)">
-              <div class="card-img-overlay">
-                <span class="view-item-pill">
-                  <app-icon name="eye" width="13" height="13"></app-icon>
-                  Quick View
-                </span>
-              </div>
+        @for (cat of filteredCategories; track cat.id) {
+          <div class="menu-block" [id]="'cat-' + cat.id">
+            <div class="cat-heading">
+              <span class="cat-heading-icon" aria-hidden="true"><app-icon [name]="getCategoryIcon(cat.name)" width="24" height="24"></app-icon></span>
+              <h3>{{ cat.name }}</h3>
+              <span class="cat-heading-count">{{ cat.items.length }}</span>
             </div>
-
-            <div class="card-body">
-              <!-- Item Tags (Dietary / Highlights) -->
-              <div class="card-tags" *ngIf="getItemTags(item).length">
-                <span *ngFor="let tag of getItemTags(item)" class="item-tag" [class]="tag.cssClass">
-                  <app-icon [name]="tag.icon" width="12" height="12"></app-icon>
-                  {{ tag.label }}
-                </span>
-              </div>
-
-              <h4 class="card-name">{{ item.name }}</h4>
-              <p *ngIf="item.description" class="card-desc">{{ item.description }}</p>
-
-              <div class="card-price-row">
-                <span class="price-label">Price</span>
-                <span class="card-price">A${{ item.price.toFixed(2) }}</span>
-              </div>
+            <div class="items-grid">
+              @for (item of cat.items; track item.id) {
+                <article
+                  class="menu-card"
+                  tabindex="0"
+                  [attr.aria-label]="item.name + ' — A$' + item.price.toFixed(2)"
+                  [attr.data-item-id]="item.id"
+                  (click)="openMenuItem(item)"
+                  (keydown.enter)="openMenuItem(item)"
+                  style="cursor:pointer"
+                  >
+                  <div class="card-img-wrap">
+                    @if (!menuImageLoaded[item.id]) {
+                      <div class="card-img-placeholder" [class.no-photo]="!item.image_url" aria-hidden="true">
+                        <app-icon [name]="getCategoryIcon(cat.name)" width="44" height="44"></app-icon>
+                      </div>
+                    }
+                    @if (item.image_url) {
+                    <img
+                      [src]="menuItemImage(item)"
+                      [alt]="item.name"
+                      width="400"
+                      height="225"
+                      loading="lazy"
+                      [class.loaded]="menuImageLoaded[item.id]"
+                      (load)="onMenuImageLoad(item.id)"
+                      (error)="onMenuImageError(item.id)">
+                    }
+                    <div class="card-img-overlay">
+                      <span class="view-item-pill">
+                        <app-icon name="eye" width="13" height="13"></app-icon>
+                        Quick View
+                      </span>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <!-- Item Tags (Dietary / Highlights) -->
+                    @if (getItemTags(item).length) {
+                      <div class="card-tags">
+                        @for (tag of getItemTags(item); track tag.label) {
+                          <span class="item-tag" [class]="tag.cssClass">
+                            <app-icon [name]="tag.icon" width="12" height="12"></app-icon>
+                            {{ tag.label }}
+                          </span>
+                        }
+                      </div>
+                    }
+                    <h4 class="card-name">{{ item.name }}</h4>
+                    @if (item.description) {
+                      <p class="card-desc">{{ item.description }}</p>
+                    }
+                    <div class="card-price-row">
+                      <span class="price-label">Price</span>
+                      <span class="card-price">A${{ item.price.toFixed(2) }}</span>
+                    </div>
+                  </div>
+                </article>
+              }
             </div>
-          </article>
-        </div>
+          </div>
+        }
+        @if (searchQuery && !filteredCategories.length) {
+          <div class="menu-empty">
+            <app-icon name="search-x" width="48" height="48" style="opacity:.4;margin-bottom:1rem"></app-icon>
+            <p>No dishes found matching "<b>{{ searchQuery }}</b>"</p>
+            <button class="btn gold sm" (click)="clearSearch()" style="margin-top:1rem">Clear Search Filter</button>
+          </div>
+        }
+        @if (!searchQuery && !categories.length) {
+          <div class="menu-empty">
+            <p>Loading kitchen menu…</p>
+          </div>
+        }
       </div>
-
-      <div *ngIf="searchQuery && !filteredCategories.length" class="menu-empty">
-        <app-icon name="search-x" width="48" height="48" style="opacity:.4;margin-bottom:1rem"></app-icon>
-        <p>No dishes found matching "<b>{{ searchQuery }}</b>"</p>
-        <button class="btn gold sm" (click)="clearSearch()" style="margin-top:1rem">Clear Search Filter</button>
-      </div>
-
-      <div *ngIf="!searchQuery && !categories.length" class="menu-empty">
-        <p>Loading kitchen menu…</p>
-      </div>
-    </div>
-  </section>
+    </section>
+  }
 
   <!-- FEATURE STRIP -->
-  <section class="feature-strip">
-    <div class="wrap feature-cells">
-      <div class="feature-cell reveal" style="transition-delay:.05s">
-        <span class="feature-ic" aria-hidden="true"><app-icon name="flame" width="26" height="26"></app-icon></span>
-        <b>Made to Order</b>
-        <p>Every pasta, risotto and pizza is cooked fresh when you order — never pre-made or reheated.</p>
+  @if (has('features')) {
+    <section class="feature-strip">
+      <div class="wrap feature-cells">
+        <div class="feature-cell reveal" style="transition-delay:.05s">
+          <span class="feature-ic" aria-hidden="true"><app-icon name="flame" width="26" height="26"></app-icon></span>
+          <b>Made to Order</b>
+          <p>Pasta, risotto, burgers and grill, cooked when you order.</p>
+        </div>
+        <div class="feature-cell reveal" style="transition-delay:.15s">
+          <span class="feature-ic" aria-hidden="true"><app-icon name="users" width="26" height="26"></app-icon></span>
+          <b>Family Friendly</b>
+          <p>Kids' pasta on the menu, and room for the whole family. Booking for a group? Tell us in the booking notes.</p>
+        </div>
+        <div class="feature-cell reveal" style="transition-delay:.25s">
+          <span class="feature-ic" aria-hidden="true"><app-icon name="check-circle" width="26" height="26"></app-icon></span>
+          <b>Easy Parking</b>
+          <p>{{ parkingInfo || 'We are right on Albany Highway.' }}</p>
+        </div>
+        <div class="feature-cell reveal" style="transition-delay:.35s">
+          <span class="feature-ic" aria-hidden="true"><app-icon name="shopping-bag" width="26" height="26"></app-icon></span>
+          <b>Takeaway &amp; Pickup</b>
+          <p>Call ahead to order, then pick up your meal hot from the kitchen.</p>
+        </div>
       </div>
-      <div class="feature-cell reveal" style="transition-delay:.15s">
-        <span class="feature-ic" aria-hidden="true"><app-icon name="users" width="26" height="26"></app-icon></span>
-        <b>Family Friendly</b>
-        <p>High chairs available, delicious kids' menus, and large tables ready to host your celebrations.</p>
-      </div>
-      <div class="feature-cell reveal" style="transition-delay:.25s">
-        <span class="feature-ic" aria-hidden="true"><app-icon name="wine" width="26" height="26"></app-icon></span>
-        <b>Fully Licensed Bar</b>
-        <p>Pair your dinner with curated Italian Chiantis, local Margaret River wines, and ice-cold Peroni.</p>
-      </div>
-      <div class="feature-cell reveal" style="transition-delay:.35s">
-        <span class="feature-ic" aria-hidden="true"><app-icon name="shopping-bag" width="26" height="26"></app-icon></span>
-        <b>Takeaway &amp; Pickup</b>
-        <p>Order hot, fresh Italian dinners straight to your home across Gosnells and surrounding suburbs.</p>
-      </div>
-    </div>
-  </section>
+    </section>
+  }
 
   <!-- VISIT & HOURS -->
-  <section class="visit-section" id="visit">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="eyebrow alt">Find Us</span>
-        <h2>Visit {{ name }}</h2>
-        <p>Conveniently located on Albany Highway with ample complimentary parking.</p>
-      </div>
-
-      <div class="visit-grid">
-        <!-- Restaurant Details Card -->
-        <div class="info-card details-card reveal-left">
-          <div class="card-top-header">
-            <h3>Contact &amp; Location</h3>
-            <span class="live-status-badge" [class.is-open]="openStatus.isOpen">
-              <span class="beacon"></span> {{ openStatus.label }}
-            </span>
-          </div>
-
-          <div class="info-row">
-            <span class="info-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
-            <span>
-              <b>Address</b>
-              <span>{{ address }}</span>
-              <a [href]="directionsUrl" target="_blank" rel="noopener noreferrer" class="directions-link">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-                Get Directions (Google Maps)
-              </a>
-            </span>
-          </div>
-
-          <div class="info-row">
-            <span class="info-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.4 2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
-            <span>
-              <b>Direct Phone</b>
-              <a [href]="'tel:' + phone" class="phone-link">{{ phone }}</a>
-            </span>
-          </div>
-
-          <div class="info-row" *ngIf="email">
-            <span class="info-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
-            <span>
-              <b>Email Bookings</b>
-              <a [href]="'mailto:' + email">{{ email }}</a>
-            </span>
-          </div>
-
-          <div class="info-row" *ngIf="parkingInfo">
-            <span class="info-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg></span>
-            <span>
-              <b>Parking &amp; Access</b>
-              <span>{{ parkingInfo }}</span>
-            </span>
-          </div>
+  @if (has('visit')) {
+    <section class="visit-section" id="visit">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="eyebrow alt">Find Us</span>
+          <h2>Visit {{ name }}</h2>
+          <p>You will find us on Albany Highway in Gosnells.</p>
         </div>
-
-        <!-- Hours Card -->
-        <div class="info-card hours-card reveal">
-          <div class="card-top-header">
-            <h3>Opening Hours</h3>
-            <span class="hours-subtag">Weekly Trading</span>
-          </div>
-
-          <ul class="hours-list">
-            <li *ngFor="let h of hours" [class.is-today]="isToday(h)" [class.closed]="h.is_closed">
-              <span class="day-col">
-                {{ dayName(h) }}
-                <span *ngIf="isToday(h)" class="today-indicator">Today</span>
+        <div class="visit-grid">
+          <!-- Restaurant Details Card -->
+          <div class="info-card details-card reveal-left">
+            <div class="card-top-header">
+              <h3>Contact &amp; Location</h3>
+              <span class="live-status-badge" [class.is-open]="openStatus.isOpen">
+                <span class="beacon"></span> {{ openStatus.label }}
               </span>
-              <span class="time-col" *ngIf="!h.is_closed">{{ h.open_time }} – {{ h.close_time }}</span>
-              <span class="time-col closed-tag" *ngIf="h.is_closed">Closed</span>
-            </li>
-          </ul>
-          <p class="hours-note">Walk-ins always welcome, reservations recommended for weekend evenings.</p>
-        </div>
-
-        <!-- Responsive Map Frame -->
-        <div class="map-frame reveal-right">
-          <iframe
-            title="Map to {{ name }}"
-            referrerpolicy="no-referrer-when-downgrade"
-            loading="lazy"
-            [src]="mapEmbedUrl">
-          </iframe>
-          <div class="map-overlay-card">
-            <b>{{ name }}</b>
-            <p>{{ address }}</p>
-            <a [href]="directionsUrl" target="_blank" rel="noopener noreferrer" class="btn gold sm">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg> Open Navigation
-            </a>
+            </div>
+            <div class="info-row">
+              <span class="info-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+              <span>
+                <b>Address</b>
+                <span>{{ address }}</span>
+                <a [href]="directionsUrl" target="_blank" rel="noopener noreferrer" class="directions-link">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                  Get Directions (Google Maps)
+                </a>
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="info-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.4 2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+              <span>
+                <b>Direct Phone</b>
+                <a [href]="'tel:' + phone" class="phone-link">{{ phone }}</a>
+              </span>
+            </div>
+            @if (email) {
+              <div class="info-row">
+                <span class="info-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+                <span>
+                  <b>Email Bookings</b>
+                  <a [href]="'mailto:' + email">{{ email }}</a>
+                </span>
+              </div>
+            }
+            @if (parkingInfo) {
+              <div class="info-row">
+                <span class="info-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg></span>
+                <span>
+                  <b>Parking &amp; Access</b>
+                  <span>{{ parkingInfo }}</span>
+                </span>
+              </div>
+            }
+          </div>
+          <!-- Hours Card -->
+          <div class="info-card hours-card reveal">
+            <div class="card-top-header">
+              <h3>Opening Hours</h3>
+              <span class="hours-subtag">Weekly Trading</span>
+            </div>
+            <ul class="hours-list">
+              @for (h of hours; track h.id) {
+                <li [class.is-today]="isToday(h)" [class.closed]="h.is_closed">
+                  <span class="day-col">
+                    {{ dayName(h) }}
+                    @if (isToday(h)) {
+                      <span class="today-indicator">Today</span>
+                    }
+                  </span>
+                  @if (!h.is_closed) {
+                    <span class="time-col">{{ h.open_time }} – {{ h.close_time }}</span>
+                  }
+                  @if (h.is_closed) {
+                    <span class="time-col closed-tag">Closed</span>
+                  }
+                </li>
+              }
+            </ul>
+            <p class="hours-note">Walk-ins welcome. Booking ahead is a good idea on busy evenings.</p>
+          </div>
+          <!-- Responsive Map Frame -->
+          <div class="map-frame reveal-right">
+            <iframe
+              title="Map to {{ name }}"
+              referrerpolicy="no-referrer-when-downgrade"
+              loading="lazy"
+              [src]="mapEmbedUrl">
+            </iframe>
+            <div class="map-overlay-card">
+              <b>{{ name }}</b>
+              <p>{{ address }}</p>
+              <a [href]="directionsUrl" target="_blank" rel="noopener noreferrer" class="btn gold sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg> Open Navigation
+              </a>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  }
 
   <!-- CTA BAND -->
-  <section class="cta-band" id="contact">
-    <div class="wrap cta-inner reveal-scale">
-      <span class="cta-eyebrow">Gosnells' Italian Table</span>
-      <h2>Your table on Albany Highway is ready</h2>
-      <p>Book online in seconds, or call our kitchen directly on {{ phone }}. Walk-ins always welcome.</p>
-      <div class="cta-actions">
-        <button class="btn gold" (click)="$event.preventDefault(); scrollTo('reservation')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
-          Reserve Online
-        </button>
-        <a [href]="'tel:' + phone" class="btn ghost-white">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.4 2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          Call {{ phone }}
-        </a>
+  @if (has('contact')) {
+    <section class="cta-band" id="contact">
+      <div class="wrap cta-inner reveal-scale">
+        <span class="cta-eyebrow">Gosnells' Italian Table</span>
+        <h2>Your table on Albany Highway is ready</h2>
+        <p>Request a table online, or call our kitchen directly on {{ phone }}. Walk-ins always welcome.</p>
+        <div class="cta-actions">
+          <button class="btn gold" (click)="$event.preventDefault(); scrollTo('reservation')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+            Reserve Online
+          </button>
+          <a [href]="'tel:' + phone" class="btn ghost-white">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.4 2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call {{ phone }}
+          </a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  }
 
   <!-- RESERVATION FORM -->
-  <section class="reservation-section" id="reservation">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="eyebrow alt">Instant Table Booking</span>
-        <h2>Make a Reservation</h2>
-        <p>Bookings are instantly confirmed. No upfront credit card required.</p>
-      </div>
-
-      <div class="form-wrap reveal">
-        <!-- Success State -->
-        <div *ngIf="submitted" class="success-panel">
-          <div class="success-icon">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-          </div>
-          <h3>Reservation Confirmed!</h3>
-          <p class="ref-badge">Booking Ref: <b>{{ bookingReference }}</b></p>
-          <p class="success-desc">Grazie! We have received your booking details and have prepared a table for you at {{ name }}. A confirmation notification has been sent.</p>
-          <div class="success-actions">
-            <button class="btn gold sm" (click)="submitted = false; form.reset({party_size: 2})">Make Another Booking</button>
-            <button class="btn ghost sm" (click)="$event.preventDefault(); scrollTo('menu')">Browse Menu</button>
-          </div>
+  @if (has('reservation')) {
+    <section class="reservation-section" id="reservation">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="eyebrow alt">Table Booking</span>
+          <h2>Make a Reservation</h2>
+          <p>Send us your request and we'll call or email to confirm your table. No credit card needed.</p>
         </div>
-
-        <!-- Booking Form -->
-        <form *ngIf="!submitted" [formGroup]="form" (ngSubmit)="onSubmit()" class="res-form" novalidate>
-          <!-- Party size pills -->
-          <div class="booking-step-group">
-            <label class="step-label">1. Number of Guests *</label>
-            <div class="party-pills-row">
+        <div class="form-wrap reveal">
+          <!-- Success State -->
+          @if (submitted) {
+            <div class="success-panel">
+              <div class="success-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+              </div>
+              <h3>Request received</h3>
+              <p class="ref-badge">Request Ref: <b>{{ bookingReference }}</b></p>
+              <p class="success-desc">Grazie! Your table isn't confirmed yet. We'll call or email you to confirm. Need an answer sooner? Call us on <a [href]="'tel:' + phone">{{ phone }}</a>.</p>
+              <div class="success-actions">
+                <button class="btn gold sm" (click)="submitted = false; form.reset({party_size: 2})">Make Another Request</button>
+                <button class="btn ghost sm" (click)="$event.preventDefault(); scrollTo('menu')">Browse Menu</button>
+              </div>
+            </div>
+          }
+          <!-- Booking Form -->
+          @if (!submitted) {
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="res-form" novalidate>
+              <!-- Party size pills -->
+              <div class="booking-step-group">
+                <label class="step-label">1. Number of Guests *</label>
+                <div class="party-pills-row">
+                  @for (s of partySizes; track s) {
+                    <button
+                      type="button"
+                      class="party-pill"
+                      [class.active]="form.get('party_size')?.value === s"
+                      (click)="setPartySize(s)"
+                      >
+                      @if (s === 1) {
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      }
+                      @if (s > 1) {
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                      }
+                      {{ s === 8 ? '8+ Guests' : s + (s === 1 ? ' Guest' : ' Guests') }}
+                    </button>
+                  }
+                </div>
+              </div>
+              <!-- Date & Time Chips -->
+              <div class="booking-step-group">
+                <label class="step-label">2. Date &amp; Preferred Time *</label>
+                <div class="row2">
+                  <div class="field">
+                    <label for="booking-date">Date *</label>
+                    <input
+                      id="booking-date"
+                      formControlName="date"
+                      type="date"
+                      [min]="minDate"
+                      [class.field-error]="form.get('date')!.invalid && form.get('date')!.touched"
+                      >
+                    @if (form.get('date')!.invalid && form.get('date')!.touched) {
+                      <span class="field-hint">Booking date required</span>
+                    }
+                    @if (closedDayMessage) {
+                      <span class="field-hint" role="status">{{ closedDayMessage }}</span>
+                    }
+                  </div>
+                  <div class="field">
+                    <label for="booking-time">Exact Time *</label>
+                    <input
+                      id="booking-time"
+                      formControlName="time"
+                      type="time"
+                      [class.field-error]="form.get('time')!.invalid && form.get('time')!.touched"
+                      >
+                    @if (form.get('time')!.invalid && form.get('time')!.touched) {
+                      <span class="field-hint">Time required</span>
+                    }
+                  </div>
+                </div>
+                <!-- Quick Time Slot Chips -->
+                <div class="quick-time-chips">
+                  <span class="quick-chips-lbl">Popular Times:</span>
+                  <div class="chips-container">
+                    @for (slot of availableTimeSlots; track slot) {
+                      <button
+                        type="button"
+                        class="time-chip"
+                        [class.active]="form.get('time')?.value === slot"
+                        (click)="setTimeSlot(slot)"
+                        >
+                        {{ slot }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+              <!-- Guest Contact Details -->
+              <div class="booking-step-group">
+                <label class="step-label">3. Contact Details *</label>
+                <div class="row2">
+                  <div class="field">
+                    <label for="booking-name">Full Name *</label>
+                    <input
+                      id="booking-name"
+                      formControlName="name"
+                      type="text"
+                      placeholder="e.g. Leonardo Rossi"
+                      [class.field-error]="form.get('name')!.invalid && form.get('name')!.touched"
+                      >
+                    @if (form.get('name')!.invalid && form.get('name')!.touched) {
+                      <span class="field-hint">Please enter your name</span>
+                    }
+                  </div>
+                  <div class="field">
+                    <label for="booking-phone">Phone Number</label>
+                    <input id="booking-phone" formControlName="phone" type="tel" placeholder="+61 400 000 000">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="booking-email">Email Address *</label>
+                  <input
+                    id="booking-email"
+                    formControlName="email"
+                    type="email"
+                    placeholder="your.email@example.com"
+                    [class.field-error]="form.get('email')!.invalid && form.get('email')!.touched"
+                    >
+                  @if (form.get('email')!.invalid && form.get('email')!.touched) {
+                    <span class="field-hint">Please enter a valid email so we can confirm</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="booking-notes">Special Requests or Dietary Requirements</label>
+                  <textarea
+                    id="booking-notes"
+                    formControlName="notes"
+                    placeholder="Birthdays, anniversaries, outdoor seating, gluten-free requests…"
+                    maxlength="1000"
+                    rows="3"
+                  ></textarea>
+                </div>
+              </div>
+              @if (submitError) {
+                <p class="form-error" role="alert" aria-live="assertive">{{ submitError }}</p>
+              }
               <button
-                type="button"
-                *ngFor="let s of partySizes"
-                class="party-pill"
-                [class.active]="form.get('party_size')?.value === s"
-                (click)="setPartySize(s)"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" *ngIf="s === 1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" *ngIf="s > 1"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                {{ s === 8 ? '8+ Guests' : s + (s === 1 ? ' Guest' : ' Guests') }}
+                type="submit"
+                class="btn btn-gold-glow res-submit"
+                [disabled]="submitting"
+                >
+                @if (!submitting) {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                }
+                {{ submitting ? 'Sending…' : 'Request a Table' }}
               </button>
-            </div>
-          </div>
-
-          <!-- Date & Time Chips -->
-          <div class="booking-step-group">
-            <label class="step-label">2. Date &amp; Preferred Time *</label>
-            <div class="row2">
-              <div class="field">
-                <label for="booking-date">Date *</label>
-                <input
-                  id="booking-date"
-                  formControlName="date"
-                  type="date"
-                  [min]="minDate"
-                  [class.field-error]="form.get('date')!.invalid && form.get('date')!.touched"
-                >
-                <span class="field-hint" *ngIf="form.get('date')!.invalid && form.get('date')!.touched">Booking date required</span>
-              </div>
-              <div class="field">
-                <label for="booking-time">Exact Time *</label>
-                <input
-                  id="booking-time"
-                  formControlName="time"
-                  type="time"
-                  [class.field-error]="form.get('time')!.invalid && form.get('time')!.touched"
-                >
-                <span class="field-hint" *ngIf="form.get('time')!.invalid && form.get('time')!.touched">Time required</span>
-              </div>
-            </div>
-
-            <!-- Quick Time Slot Chips -->
-            <div class="quick-time-chips">
-              <span class="quick-chips-lbl">Popular Times:</span>
-              <div class="chips-container">
-                <button
-                  type="button"
-                  *ngFor="let slot of timeSlots"
-                  class="time-chip"
-                  [class.active]="form.get('time')?.value === slot"
-                  (click)="setTimeSlot(slot)"
-                >
-                  {{ slot }}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Guest Contact Details -->
-          <div class="booking-step-group">
-            <label class="step-label">3. Contact Details *</label>
-            <div class="row2">
-              <div class="field">
-                <label for="booking-name">Full Name *</label>
-                <input
-                  id="booking-name"
-                  formControlName="name"
-                  type="text"
-                  placeholder="e.g. Leonardo Rossi"
-                  [class.field-error]="form.get('name')!.invalid && form.get('name')!.touched"
-                >
-                <span class="field-hint" *ngIf="form.get('name')!.invalid && form.get('name')!.touched">Please enter your name</span>
-              </div>
-              <div class="field">
-                <label for="booking-phone">Phone Number</label>
-                <input id="booking-phone" formControlName="phone" type="tel" placeholder="+61 400 000 000">
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="booking-email">Email Address *</label>
-              <input
-                id="booking-email"
-                formControlName="email"
-                type="email"
-                placeholder="your.email@example.com"
-                [class.field-error]="form.get('email')!.invalid && form.get('email')!.touched"
-              >
-              <span class="field-hint" *ngIf="form.get('email')!.invalid && form.get('email')!.touched">Valid email required for confirmation</span>
-            </div>
-
-            <div class="field">
-              <label for="booking-notes">Special Requests or Dietary Requirements</label>
-              <textarea
-                id="booking-notes"
-                formControlName="notes"
-                placeholder="Birthdays, anniversaries, outdoor seating, gluten-free requests…"
-                maxlength="1000"
-                rows="3"
-              ></textarea>
-            </div>
-          </div>
-
-          <p *ngIf="submitError" class="form-error" role="alert" aria-live="assertive">{{ submitError }}</p>
-
-          <button
-            type="submit"
-            class="btn btn-gold-glow res-submit"
-            [disabled]="submitting"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" *ngIf="!submitting"><path d="M20 6 9 17l-5-5"/></svg>
-            {{ submitting ? 'Confirming Table…' : 'Complete Table Reservation' }}
-          </button>
-        </form>
+            </form>
+          }
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  }
 
   <!-- REVIEWS & TESTIMONIALS -->
-  <section class="reviews-section" id="reviews">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="eyebrow alt">Guest Testimonials</span>
-        <h2>What Our Guests Say</h2>
-        <p>Honest reviews from families, couples, and food lovers who dine with us.</p>
+  @if (has('reviews')) {
+    <section class="reviews-section" id="reviews">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="eyebrow alt">Guest Testimonials</span>
+          <h2>What Our Guests Say</h2>
+          @if (displayReviews.length) {
+            <p>Read what guests have shared about dining with us.</p>
+          } @else {
+            <p>No reviews yet. Dined with us? Be the first to share your experience.</p>
+          }
+        </div>
+        <!-- Rating Scoreboard -->
+        @if (displayReviews.length) {
+          <div class="review-scoreboard reveal-scale">
+            <div class="score-overall">
+              <div class="score-big">{{ averageRating }}</div>
+              <div class="score-stars">
+                @for (n of [1, 2, 3, 4, 5]; track n) {
+                  <span class="star" [class.filled]="n <= averageRating + 0.5">★</span>
+                }
+              </div>
+              <p class="score-count">Based on {{ displayReviews.length }} guest review{{ displayReviews.length === 1 ? '' : 's' }}</p>
+            </div>
+            <div class="score-breakdown">
+              @for (n of [5, 4, 3, 2, 1]; track n) {
+                <div class="breakdown-row">
+                  <span class="row-star-lbl">{{ n }} ★</span>
+                  <div class="score-bar-bg">
+                    <div class="score-bar-fill" [style.width.%]="ratingPercent(n)"></div>
+                  </div>
+                  <span class="row-star-pct">{{ ratingPercent(n) }}%</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        <!-- Review cards grid -->
+        <div class="reviews-grid">
+          @for (r of displayReviews; track r.id) {
+            <div class="review-card reveal">
+              <div class="review-card-top">
+                <div class="review-stars">
+                  @for (s of starsArray(r.rating); track $index) {
+                    <span class="star filled">★</span>
+                  }
+                  @for (s of starsArray(5 - r.rating); track $index) {
+                    <span class="star">★</span>
+                  }
+                </div>
+              </div>
+              @if (r.comment) {
+                <p class="review-comment">"{{ r.comment }}"</p>
+              }
+              <div class="review-meta">
+                <span class="review-avatar">{{ r.name.charAt(0) }}</span>
+                <div class="review-author">
+                  <b class="review-name">{{ r.name }}</b>
+                  <small class="review-date">{{ r.created_at | date:'MMMM d, y' }}</small>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+        <!-- Leave a review interactive card -->
+        <div class="review-form-wrap reveal">
+          <div class="review-form-header">
+            <span class="eyebrow alt">Share Your Experience</span>
+            <h3>Dined with us recently?</h3>
+            <p>We value every feedback and strive to make every visit memorable.</p>
+          </div>
+          @if (reviewSubmitted) {
+            <div class="success-panel">
+              <div class="success-icon">✓</div>
+              <h4>Thank you for your review!</h4>
+              <p>We check each review before it appears here.</p>
+            </div>
+          }
+          @if (!reviewSubmitted) {
+            <form (ngSubmit)="submitReview()" class="review-form" [formGroup]="reviewForm">
+              <div class="rating-picker-box">
+                <span class="rating-picker-lbl" id="rating-label">Your Rating:</span>
+                <div class="review-stars-input" role="group" aria-labelledby="rating-label">
+                  @for (n of [1,2,3,4,5]; track n) {
+                    <button
+                      type="button"
+                      class="star-btn"
+                      [class.active]="(reviewForm.get('rating')?.value ?? 0) >= n"
+                      (click)="setRating(n)"
+                      [attr.aria-label]="n + ' star rating'"
+                    >★</button>
+                  }
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="review-name">Your Name *</label>
+                  <input id="review-name" type="text" formControlName="name" placeholder="e.g. Maria G." maxlength="100">
+                  @if (reviewForm.get('name')?.invalid && reviewForm.get('name')?.touched) {
+                    <p class="form-error">Name is required</p>
+                  }
+                </div>
+                <div class="field">
+                  <label for="review-comment">Experience Details</label>
+                  <input id="review-comment" formControlName="comment" placeholder="What dish did you love?" maxlength="1000">
+                </div>
+              </div>
+              @if (reviewError) {
+                <p class="form-error" role="alert" aria-live="assertive">{{ reviewError }}</p>
+              }
+              <button type="submit" class="btn gold review-submit" [disabled]="reviewSubmitting">
+                {{ reviewSubmitting ? 'Sending…' : 'Submit Review' }}
+              </button>
+            </form>
+          }
+        </div>
       </div>
-
-      <!-- Rating Scoreboard -->
-      <div class="review-scoreboard reveal-scale">
-        <div class="score-overall">
-          <div class="score-big">{{ averageRating }}</div>
-          <div class="score-stars">
-            <span *ngFor="let s of starsArray(5)" class="star filled">★</span>
-          </div>
-          <p class="score-count">Based on {{ displayReviews.length }} Verified Reviews</p>
-        </div>
-        <div class="score-breakdown">
-          <div class="breakdown-row" *ngFor="let n of [5, 4, 3, 2, 1]">
-            <span class="row-star-lbl">{{ n }} ★</span>
-            <div class="score-bar-bg">
-              <div class="score-bar-fill" [style.width.%]="ratingPercent(n)"></div>
-            </div>
-            <span class="row-star-pct">{{ ratingPercent(n) }}%</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Review cards grid -->
-      <div class="reviews-grid">
-        <div class="review-card reveal" *ngFor="let r of displayReviews">
-          <div class="review-card-top">
-            <div class="review-stars">
-              <span *ngFor="let s of starsArray(r.rating)" class="star filled">★</span>
-              <span *ngFor="let s of starsArray(5 - r.rating)" class="star">★</span>
-            </div>
-            <span class="verified-pill">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> Verified Diner
-            </span>
-          </div>
-          <p class="review-comment" *ngIf="r.comment">"{{ r.comment }}"</p>
-          <div class="review-meta">
-            <span class="review-avatar">{{ r.name.charAt(0) }}</span>
-            <div class="review-author">
-              <b class="review-name">{{ r.name }}</b>
-              <small class="review-date">{{ r.created_at | date:'MMMM d, y' }}</small>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Leave a review interactive card -->
-      <div class="review-form-wrap reveal">
-        <div class="review-form-header">
-          <span class="eyebrow alt">Share Your Experience</span>
-          <h3>Dined with us recently?</h3>
-          <p>We value every feedback and strive to make every visit memorable.</p>
-        </div>
-
-        <div *ngIf="reviewSubmitted" class="success-panel">
-          <div class="success-icon">✓</div>
-          <h4>Thank you for your review!</h4>
-          <p>Your feedback helps our kitchen family grow.</p>
-        </div>
-
-        <form *ngIf="!reviewSubmitted" (ngSubmit)="submitReview()" class="review-form" [formGroup]="reviewForm">
-          <div class="rating-picker-box">
-            <span class="rating-picker-lbl" id="rating-label">Your Rating:</span>
-            <div class="review-stars-input" role="group" aria-labelledby="rating-label">
-              <button
-                type="button"
-                *ngFor="let n of [1,2,3,4,5]"
-                class="star-btn"
-                [class.active]="(reviewForm.get('rating')?.value ?? 0) >= n"
-                (click)="setRating(n)"
-                [attr.aria-label]="n + ' star rating'"
-              >★</button>
-            </div>
-          </div>
-
-          <div class="row2">
-            <div class="field">
-              <label for="review-name">Your Name *</label>
-              <input id="review-name" type="text" formControlName="name" placeholder="e.g. Maria G." maxlength="100">
-              <p *ngIf="reviewForm.get('name')?.invalid && reviewForm.get('name')?.touched" class="form-error">Name is required</p>
-            </div>
-            <div class="field">
-              <label for="review-comment">Experience Details</label>
-              <input id="review-comment" formControlName="comment" placeholder="What dish did you love?" maxlength="1000">
-            </div>
-          </div>
-
-          <p *ngIf="reviewError" class="form-error" role="alert" aria-live="assertive">{{ reviewError }}</p>
-          <button type="submit" class="btn gold review-submit" [disabled]="reviewSubmitting">
-            {{ reviewSubmitting ? 'Posting…' : 'Submit Review' }}
-          </button>
-        </form>
-      </div>
-    </div>
-  </section>
+    </section>
+  }
 
 </main>
 
 <!-- MENU ITEM DETAIL MODAL -->
-<div
-  *ngIf="selectedMenuItem"
-  class="item-modal-overlay"
-  role="dialog"
-  aria-modal="true"
-  [attr.aria-label]="selectedMenuItem.name"
-  (click)="closeMenuItem()"
->
-  <div class="item-modal" (click)="$event.stopPropagation()">
-    <button class="item-modal-close" (click)="closeMenuItem()" aria-label="Close item details">✕</button>
-    <div class="item-modal-img-wrap">
-      <img
-        [src]="menuItemImage(selectedMenuItem)"
-        [alt]="selectedMenuItem.name"
-        class="item-modal-img"
-      >
-    </div>
-    <div class="item-modal-body">
-      <div class="card-tags" *ngIf="getItemTags(selectedMenuItem).length" style="margin-bottom:.6rem">
-        <span *ngFor="let tag of getItemTags(selectedMenuItem)" class="item-tag" [class]="tag.cssClass">
-          <app-icon [name]="tag.icon" width="12" height="12"></app-icon>
-          {{ tag.label }}
-        </span>
+@if (selectedMenuItem) {
+  <div
+    class="item-modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="selectedMenuItem.name"
+    (click)="closeMenuItem()"
+    >
+    <div class="item-modal" (click)="$event.stopPropagation()">
+      <button class="item-modal-close" (click)="closeMenuItem()" aria-label="Close item details">✕</button>
+      @if (selectedMenuItem.image_url) {
+      <div class="item-modal-img-wrap">
+        <img
+          [src]="menuItemImage(selectedMenuItem)"
+          [alt]="selectedMenuItem.name"
+          class="item-modal-img"
+          >
       </div>
-      <h2 class="item-modal-name">{{ selectedMenuItem.name }}</h2>
-      <p *ngIf="selectedMenuItem.description" class="item-modal-desc">{{ selectedMenuItem.description }}</p>
-
-      <div class="item-modal-footer">
-        <div class="item-modal-price">
-          <span class="price-label">Price</span>
-          <span class="item-modal-amount">A${{ selectedMenuItem.price.toFixed(2) }}</span>
+      }
+      <div class="item-modal-body">
+        @if (getItemTags(selectedMenuItem).length) {
+          <div class="card-tags" style="margin-bottom:.6rem">
+            @for (tag of getItemTags(selectedMenuItem); track tag.label) {
+              <span class="item-tag" [class]="tag.cssClass">
+                <app-icon [name]="tag.icon" width="12" height="12"></app-icon>
+                {{ tag.label }}
+              </span>
+            }
+          </div>
+        }
+        <h2 class="item-modal-name">{{ selectedMenuItem.name }}</h2>
+        @if (selectedMenuItem.description) {
+          <p class="item-modal-desc">{{ selectedMenuItem.description }}</p>
+        }
+        <div class="item-modal-footer">
+          <div class="item-modal-price">
+            <span class="price-label">Price</span>
+            <span class="item-modal-amount">A${{ selectedMenuItem.price.toFixed(2) }}</span>
+          </div>
+          <button class="btn gold sm" (click)="closeMenuItem(); scrollTo('reservation')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="14" y2="18"/><line x1="10" x2="14" y1="16" y2="16"/></svg>
+            Reserve to Taste
+          </button>
         </div>
-        <button class="btn gold sm" (click)="closeMenuItem(); scrollTo('reservation')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="14" y2="18"/><line x1="10" x2="14" y1="16" y2="16"/></svg>
-          Reserve to Taste
-        </button>
       </div>
     </div>
   </div>
-</div>
+}
 
 <!-- GALLERY FULLSCREEN LIGHTBOX -->
-<div
-  *ngIf="selectedGalleryImage"
-  class="lightbox-overlay"
-  role="dialog"
-  aria-modal="true"
-  aria-label="Photo Lightbox"
-  (click)="closeLightbox()"
->
-  <button class="lightbox-close" (click)="closeLightbox()" aria-label="Close photo view">✕</button>
-  <button class="lightbox-nav prev" (click)="$event.stopPropagation(); prevLightbox()" aria-label="Previous image">‹</button>
-  <button class="lightbox-nav next" (click)="$event.stopPropagation(); nextLightbox()" aria-label="Next image">›</button>
-
-  <div class="lightbox-content" (click)="$event.stopPropagation()">
-    <img [src]="resolveImageUrl(selectedGalleryImage.image_url)" [alt]="selectedGalleryImage.caption || 'Gallery photo'" class="lightbox-img">
-    <div class="lightbox-caption-bar" *ngIf="selectedGalleryImage.caption">
-      <span>{{ selectedGalleryImage.caption }}</span>
-      <small>{{ lightboxIndex + 1 }} / {{ displayGallery.length }}</small>
+@if (selectedGalleryImage) {
+  <div
+    class="lightbox-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Photo Lightbox"
+    (click)="closeLightbox()"
+    >
+    <button class="lightbox-close" (click)="closeLightbox()" aria-label="Close photo view">✕</button>
+    <button class="lightbox-nav prev" (click)="$event.stopPropagation(); prevLightbox()" aria-label="Previous image">‹</button>
+    <button class="lightbox-nav next" (click)="$event.stopPropagation(); nextLightbox()" aria-label="Next image">›</button>
+    <div class="lightbox-content" (click)="$event.stopPropagation()">
+      <img [src]="resolveImageUrl(selectedGalleryImage.image_url)" [alt]="selectedGalleryImage.caption || 'Gallery photo'" class="lightbox-img">
+      @if (selectedGalleryImage.caption) {
+        <div class="lightbox-caption-bar">
+          <span>{{ selectedGalleryImage.caption }}</span>
+          <small>{{ lightboxIndex + 1 }} / {{ displayGallery.length }}</small>
+        </div>
+      }
     </div>
   </div>
-</div>
+}
 
 <!-- FLOATING BACK TO TOP BUTTON -->
 <button
@@ -809,7 +931,7 @@
   [class.visible]="navScrolled"
   (click)="scrollToTop()"
   aria-label="Back to top of page"
->
+  >
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
 </button>
 
@@ -821,15 +943,19 @@
         <span class="foot-mark">F</span>
         <span class="foot-name">{{ name }}</span>
       </div>
-      <p>Authentic Italian trattoria flavours cooked with passion and served generously in Gosnells, Western Australia.</p>
+      <p>Italian favourites, burgers and grill, cooked to order in Gosnells, Western Australia.</p>
       <div class="social-links">
-        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-        </a>
-        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-        </a>
-        <a [href]="directionsUrl" target="_blank" rel="noopener noreferrer" aria-label="Google Maps Reviews">
+        @if (social.instagram) {
+          <a [href]="social.instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+        }
+        @if (social.facebook) {
+          <a [href]="social.facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+        }
+        <a [href]="directionsUrl" target="_blank" rel="noopener noreferrer" aria-label="Directions on Google Maps">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
         </a>
       </div>
@@ -840,10 +966,10 @@
       <ul>
         <li><a href="#about" (click)="$event.preventDefault(); scrollTo('about')" style="cursor:pointer">Our Story</a></li>
         <li><a href="#gallery" (click)="$event.preventDefault(); scrollTo('gallery')" style="cursor:pointer">Ambiance Gallery</a></li>
-        <li><a href="#menu" (click)="$event.preventDefault(); scrollTo('menu')" style="cursor:pointer">Kitchen Menu</a></li>
-        <li><a href="#visit" (click)="$event.preventDefault(); scrollTo('visit')" style="cursor:pointer">Visit &amp; Hours</a></li>
+        <li><a href="/menu" (click)="$event.preventDefault(); scrollTo('menu')" style="cursor:pointer">Kitchen Menu</a></li>
+        <li><a href="/visit" (click)="$event.preventDefault(); scrollTo('visit')" style="cursor:pointer">Visit &amp; Hours</a></li>
         <li><a href="#reviews" (click)="$event.preventDefault(); scrollTo('reviews')" style="cursor:pointer">Guest Reviews</a></li>
-        <li><a href="#reservation" (click)="$event.preventDefault(); scrollTo('reservation')" style="cursor:pointer">Book a Table</a></li>
+        <li><a href="/book" (click)="$event.preventDefault(); scrollTo('reservation')" style="cursor:pointer">Book a Table</a></li>
       </ul>
     </div>
 
@@ -858,10 +984,12 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.4 2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <a [href]="'tel:' + phone">{{ phone }}</a>
         </li>
-        <li *ngIf="email">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-          <a [href]="'mailto:' + email">{{ email }}</a>
-        </li>
+        @if (email) {
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <a [href]="'mailto:' + email">{{ email }}</a>
+          </li>
+        }
         <li class="foot-hours-pill">
           <span class="beacon"></span>
           <span>{{ openStatus.label }} — {{ openStatus.detail }}</span>

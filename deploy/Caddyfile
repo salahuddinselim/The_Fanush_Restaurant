@@ -1,0 +1,42 @@
+# Caddy gets and renews the HTTPS certificate by itself once the domain points at this server.
+(static_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' https://images.unsplash.com data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src https://www.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	}
+}
+
+fanusrestaurant.com.au {
+	redir https://www.fanusrestaurant.com.au{uri} permanent
+}
+
+www.fanusrestaurant.com.au {
+	encode zstd gzip
+	root * /srv/fanus/site
+	request_body {
+		max_size 6MB
+	}
+
+	# /menu and /menu/ are pages; only these two /menu/... paths belong to the API.
+	@api path /config /config/* /hours /hours/* /gallery /gallery/* /reviews /reviews/* /reservations /reservations/* /auth/* /page/* /static/* /health /menu/categories /menu/categories/* /menu/items /menu/items/*
+	handle @api {
+		reverse_proxy 127.0.0.1:8001
+	}
+
+	handle /admin* {
+		import static_headers
+		header X-Robots-Tag noindex
+		try_files {path} /index.csr.html
+		file_server
+	}
+
+	handle {
+		import static_headers
+		try_files {path} {path}/index.html
+		file_server
+	}
+}

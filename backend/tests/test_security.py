@@ -17,6 +17,7 @@ from sqlalchemy.pool import StaticPool
 
 from app import auth, main, models
 from app.database import get_db
+from app.limiter import limiter
 from app.utils.upload import safe_upload_path
 
 
@@ -101,15 +102,52 @@ class SecurityTests(unittest.TestCase):
 
     def test_admin_data_is_not_publicly_cacheable(self):
         db = self.Session()
-        db.add(models.User(username="admin", hashed_password=auth.hash_password("correct-horse")))
+        user = models.User(username="admin", hashed_password=auth.hash_password("correct-horse"))
+        db.add(user)
         db.commit()
+        token = auth.create_session_token(user)
         db.close()
-        token = auth.create_access_token({"sub": "admin"})
         self.client.cookies.set("session_token", token)
         response = self.client.get("/menu/categories/all")
         self.assertEqual(response.status_code, 200)
         self.assertIn("no-store", response.headers.get("Cache-Control", ""))
         self.client.cookies.clear()
+
+
+    def _login(self, password):
+        client = TestClient(main.app, raise_server_exceptions=False)
+        return client, client.post("/auth/login", json={"username": "admin", "password": password}).status_code
+
+    def _change(self, client, current, new):
+        return client.post("/auth/change-password", json={"current_password": current, "new_password": new}).status_code
+
+    def test_password_strength_rules(self):
+        self.assertIsNone(auth.password_problem("New-battery-staple-1"))
+        for weak, reason in (
+            ("Sh0rt!", "12 to 72"), ("A1!" + "a" * 70, "12 to 72"),
+            ("new-battery-staple-1", "uppercase"), ("NEW-BATTERY-STAPLE-1", "lowercase"),
+            ("New-battery-staple", "number"), ("NewBatteryStaple1", "special"), ("New Battery Staple 1", "special"),
+        ):
+            self.assertIn(reason, auth.password_problem(weak) or "accepted", weak)
+
+    def test_changing_the_password(self):
+        limiter.reset()
+        self.addCleanup(limiter.reset)
+        with self.Session() as db:
+            db.add(models.User(username="admin", hashed_password=auth.hash_password("correct-horse")))
+            db.commit()
+        self.assertEqual(self._change(self.client, "correct-horse", "New-battery-staple-1"), 401)
+        here, _ = self._login("correct-horse")
+        elsewhere, _ = self._login("correct-horse")
+
+        self.assertEqual(self._change(here, "wrong-password", "New-battery-staple-1"), 400)
+        self.assertEqual(self._change(here, "correct-horse", "short"), 400)
+        self.assertEqual(self._change(here, "correct-horse", "New-battery-staple-1"), 200)
+
+        self.assertEqual(here.get("/auth/me").status_code, 200)
+        self.assertEqual(elsewhere.get("/auth/me").status_code, 401)
+        self.assertEqual(self._login("correct-horse")[1], 401)
+        self.assertEqual(self._login("New-battery-staple-1")[1], 200)
 
 
 if __name__ == "__main__":

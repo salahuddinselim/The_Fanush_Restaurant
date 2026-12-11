@@ -27,6 +27,16 @@ def safe_upload_path(upload_dir: str, filename: str) -> str:
     return target
 
 
+def delete_upload(upload_dir: str, image_url: str | None) -> None:
+    """Remove the stored file behind an image URL. External URLs are left alone."""
+    prefix = f"/static/uploads/{os.path.basename(upload_dir)}/"
+    if not image_url or not image_url.startswith(prefix):
+        return
+    path = safe_upload_path(upload_dir, image_url.rsplit("/", 1)[-1])
+    if os.path.isfile(path):
+        os.remove(path)
+
+
 async def save_upload(file: UploadFile, upload_dir: str) -> str:
     """Stream, validate and save an uploaded image. Returns the saved filename."""
     ext = os.path.splitext(file.filename or "")[1].lower()

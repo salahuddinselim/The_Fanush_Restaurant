@@ -44,7 +44,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.5rem 0;
+  padding-block: 0.5rem;
   flex-wrap: wrap;
 }
 .live-status-pill {
@@ -109,7 +109,7 @@
   align-items: center;
   gap: 0.75rem;
   min-height: var(--nav-h);
-  padding: 0.5rem 0;
+  padding-block: 0.5rem;
 }
 .brand {
   display: flex;
@@ -422,6 +422,10 @@
   padding-block: calc(var(--nav-h) + clamp(2.5rem, 8svh, 5rem)) clamp(3rem, 9svh, 5.5rem);
   background-color: #100907; /* dark fallback while image loads — prevents cream flash */
 }
+.page-head {
+  padding-block: calc(var(--nav-h) + 2rem) 1.75rem;
+  .lead { margin-bottom: 1rem; }
+}
 .hero-bg-container {
   position: absolute;
   inset: 0;
@@ -457,6 +461,28 @@
   line-height: 1.1;
   margin-bottom: 1.2rem;
   animation: heroFadeUp 0.8s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-tagline {
+  font-size: clamp(1.1rem, 4.4vw, 1.6rem);
+  line-height: 1.35;
+  color: var(--gold-soft);
+  margin-bottom: 1rem;
+  animation: heroFadeUp 0.8s 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.page-head-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gold-soft);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    &:hover { color: #fff; }
+  }
 }
 .lead {
   font-size: clamp(0.9rem, 3.4vw, 1.25rem);
@@ -949,6 +975,7 @@
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
+.card-img-placeholder.no-photo { animation: none; background: var(--cream-2); }
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -1939,7 +1966,7 @@ footer {
   .topbar-inner { padding: 0.5rem 0; }
 
   .site-nav { position: sticky; }
-  .nav-inner { padding: 0.75rem 0; gap: 1.2rem; }
+  .nav-inner { padding-block: 0.75rem; gap: 1.2rem; }
   .navlinks {
     display: flex;
     gap: 0.9rem;
@@ -1950,6 +1977,7 @@ footer {
   .hero {
     padding-block: clamp(5rem, 10svh, 8rem) clamp(4rem, 8svh, 6rem);
   }
+  .page-head { padding-block: clamp(3rem, 7svh, 5rem) clamp(2rem, 5svh, 3.5rem); }
   .hero-bg { object-position: center center; }
   .hero-overlay {
     background: linear-gradient(

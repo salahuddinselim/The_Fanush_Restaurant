@@ -1,12 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from typing import List
-import os
 from pathlib import Path
 from ..database import get_db
 from .. import models, schemas
 from ..auth import get_current_user
-from ..utils.upload import save_upload, safe_upload_path
+from ..utils.upload import delete_upload, save_upload
 
 router = APIRouter(prefix="/gallery", tags=["gallery"])
 
@@ -66,12 +65,8 @@ def delete_image(image_id: int, db: Session = Depends(get_db), _: models.User = 
     img = db.query(models.GalleryImage).filter(models.GalleryImage.id == image_id).first()
     if not img:
         raise HTTPException(status_code=404, detail="Image not found")
-    local_path = img.image_url.lstrip("/")
-    if local_path.startswith("static/uploads/gallery/"):
-        filename = local_path.rsplit("/", 1)[-1]
-        resolved = safe_upload_path(str(UPLOAD_DIR), filename)
-        if os.path.isfile(resolved):
-            os.remove(resolved)
+    image_url = img.image_url
     db.delete(img)
     db.commit()
+    delete_upload(str(UPLOAD_DIR), image_url)
     return {"detail": "Deleted"}

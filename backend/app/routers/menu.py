@@ -1,17 +1,21 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
 from typing import List
-import os
 from pathlib import Path
 from ..database import get_db
 from .. import models, schemas
 from ..auth import get_current_user
-from ..utils.upload import save_upload, safe_upload_path
+from ..utils.upload import delete_upload, save_upload
 
 router = APIRouter(prefix="/menu", tags=["menu"])
 
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "static" / "uploads" / "menu"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _require_category(db: Session, category_id: int) -> None:
+    if not db.get(models.MenuCategory, category_id):
+        raise HTTPException(status_code=404, detail="Category not found")
 
 
 @router.get("/categories", response_model=List[schemas.MenuCategoryOut])
@@ -55,8 +59,11 @@ def delete_category(cat_id: int, db: Session = Depends(get_db), _: models.User =
     cat = db.query(models.MenuCategory).filter(models.MenuCategory.id == cat_id).first()
     if not cat:
         raise HTTPException(status_code=404, detail="Category not found")
+    image_urls = [item.image_url for item in cat.items]
     db.delete(cat)
     db.commit()
+    for url in image_urls:
+        delete_upload(str(UPLOAD_DIR), url)
     return {"detail": "Deleted"}
 
 
@@ -64,7 +71,8 @@ def delete_category(cat_id: int, db: Session = Depends(get_db), _: models.User =
 def get_items(db: Session = Depends(get_db)):
     return (
         db.query(models.MenuItem)
-        .filter(models.MenuItem.is_available == True)
+        .join(models.MenuCategory)
+        .filter(models.MenuItem.is_available == True, models.MenuCategory.is_active == True)
         .order_by(models.MenuItem.display_order)
         .all()
     )
@@ -72,6 +80,7 @@ def get_items(db: Session = Depends(get_db)):
 
 @router.post("/items", response_model=schemas.MenuItemOut)
 def create_item(body: schemas.MenuItemCreate, db: Session = Depends(get_db), _: models.User = Depends(get_current_user)):
+    _require_category(db, body.category_id)
     item = models.MenuItem(**body.model_dump())
     db.add(item)
     db.commit()
@@ -84,6 +93,8 @@ def update_item(item_id: int, body: schemas.MenuItemUpdate, db: Session = Depend
     item = db.query(models.MenuItem).filter(models.MenuItem.id == item_id).first()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
+    if body.category_id is not None:
+        _require_category(db, body.category_id)
     for field, val in body.model_dump(exclude_unset=True).items():
         setattr(item, field, val)
     db.commit()
@@ -96,8 +107,10 @@ def delete_item(item_id: int, db: Session = Depends(get_db), _: models.User = De
     item = db.query(models.MenuItem).filter(models.MenuItem.id == item_id).first()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
+    image_url = item.image_url
     db.delete(item)
     db.commit()
+    delete_upload(str(UPLOAD_DIR), image_url)
     return {"detail": "Deleted"}
 
 
@@ -107,8 +120,10 @@ async def upload_item_image(item_id: int, file: UploadFile = File(...), db: Sess
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
     filename = await save_upload(file, str(UPLOAD_DIR))
+    previous = item.image_url
     item.image_url = f"/static/uploads/menu/{filename}"
     db.commit()
+    delete_upload(str(UPLOAD_DIR), previous)
     return {"image_url": item.image_url}
 
 
@@ -118,12 +133,8 @@ def remove_item_image(item_id: int, db: Session = Depends(get_db), _: models.Use
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
     if item.image_url:
-        local_path = item.image_url.lstrip("/")
-        if local_path.startswith("static/uploads/menu/"):
-            filename = local_path.rsplit("/", 1)[-1]
-            resolved = safe_upload_path(str(UPLOAD_DIR), filename)
-            if os.path.isfile(resolved):
-                os.remove(resolved)
+        previous = item.image_url
         item.image_url = None
         db.commit()
+        delete_upload(str(UPLOAD_DIR), previous)
     return {"detail": "Image removed"}

@@ -1,51 +1,78 @@
 <app-admin-shell>
-    <div class="admin-topbar">
-      <div>
-        <h1 class="admin-page-title">Reviews</h1>
-        <p class="reviews-sub">{{ reviews.length }} public review{{ reviews.length !== 1 ? 's' : '' }}
-          <span *ngIf="reviews.length"> · avg {{ avgRating | number:'1.1-1' }} ★</span>
-        </p>
-      </div>
+  <div class="admin-topbar">
+    <div>
+      <h1 class="admin-page-title">Reviews</h1>
+      <p class="reviews-sub">{{ reviews.length }} review{{ reviews.length !== 1 ? 's' : '' }} · {{ waiting }} waiting for approval
+        @if (reviews.length) {
+          <span> · avg {{ avgRating | number:'1.1-1' }} ★</span>
+        }
+      </p>
     </div>
+  </div>
 
-    <div *ngIf="error" class="dash-error">{{ error }}</div>
+  @if (error) {
+    <div class="dash-error">{{ error }}</div>
+  }
 
-    <div *ngIf="loading" class="dash-loading">
+  @if (loading) {
+    <div class="dash-loading">
       <div class="spin-ring"></div>
       <span>Loading…</span>
     </div>
+  }
 
-    <div *ngIf="!loading && reviews.length === 0 && !error" class="reviews-empty">
-      No reviews yet — they appear here once customers post them on the site.
+  @if (!loading && reviews.length === 0 && !error) {
+    <div class="reviews-empty">
+      No reviews yet. New ones wait here until you approve them for the site.
     </div>
+  }
 
-    <div *ngIf="!loading" class="admin-card">
-      <table class="data-table" *ngIf="reviews.length > 0">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Rating</th>
-            <th>Comment</th>
-            <th>Date</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let r of reviews">
-            <td><b>{{ r.name }}</b></td>
-            <td>
-              <span class="stars-cell">
-                <span *ngFor="let s of starsArray(r.rating)" class="star-filled">★</span>
-                <span *ngFor="let s of starsArray(5 - r.rating)" class="star-empty">★</span>
-              </span>
-            </td>
-            <td class="review-comment-cell">{{ r.comment || '—' }}</td>
-            <td style="font-size:13px;color:var(--ink-soft)">{{ r.created_at | date:'MMM d, y' }}</td>
-            <td>
-              <button class="btn ghost sm" (click)="delete(r.id)">Delete</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+  @if (!loading) {
+    <div class="admin-card">
+      @if (reviews.length > 0) {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Rating</th>
+              <th>Comment</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of reviews; track r.id) {
+              <tr>
+                <td><b>{{ r.name }}</b></td>
+                <td>
+                  <span class="stars-cell">
+                    @for (s of starsArray(r.rating); track $index) {
+                      <span class="star-filled">★</span>
+                    }
+                    @for (s of starsArray(5 - r.rating); track $index) {
+                      <span class="star-empty">★</span>
+                    }
+                  </span>
+                </td>
+                <td class="review-comment-cell">{{ r.comment || '—' }}</td>
+                <td style="font-size:13px;color:var(--ink-soft)">{{ r.created_at | date:'MMM d, y' }}</td>
+                <td><span class="badge" [class.badge-confirmed]="r.is_approved" [class.badge-pending]="!r.is_approved">{{ r.is_approved ? 'On site' : 'Waiting' }}</span></td>
+                <td>
+                  <div class="action-row">
+                    @if (r.is_approved) {
+                      <button class="btn ghost sm" (click)="setApproved(r, false)">Hide</button>
+                    } @else {
+                      <button class="btn gold sm" (click)="setApproved(r, true)">Approve</button>
+                    }
+                    <button class="btn danger sm" (click)="delete(r.id)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
     </div>
+  }
 </app-admin-shell>
