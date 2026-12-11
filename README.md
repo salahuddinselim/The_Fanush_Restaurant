@@ -1,17 +1,13 @@
 # The Fanus Restaurant — Full-Stack Website
 
-A production-quality restaurant website built with **Angular 17** (frontend) and **FastAPI + SQLite** (backend). Features a public-facing site with scroll-reveal animations, 3D food icons, live menu search, and a full CMS admin panel.
+The website and admin panel for The Fanus Restaurant in Gosnells, Western Australia. Visitors can browse the menu, check opening hours and request a table. Staff manage everything from a private admin panel. Built with **Angular 21** and **FastAPI + SQLite**.
 
----
-
-## Live Preview
-
-| Public site | Admin CMS |
+| Public site | Admin panel |
 |---|---|
-| ![Hero section of The Fanus Restaurant](docs/screenshots/home-hero.png) | ![Admin dashboard statistics](docs/screenshots/admin-dashboard-stats.jpeg) |
-| ![Menu section with category tabs and dishes](docs/screenshots/home-menu.jpeg) | ![Admin sign-in form](docs/screenshots/admin-login-form.jpeg) |
+| ![Home page with the Reserve a Table button](docs/screenshots/home-hero.jpg) | ![Admin dashboard with booking counts](docs/screenshots/admin-dashboard.jpg) |
+| ![Menu with category tabs, dishes and prices](docs/screenshots/home-menu.jpg) | ![Reservations list with confirm and cancel buttons](docs/screenshots/admin-reservations.jpg) |
 
-All screenshots are committed under [`docs/screenshots/`](docs/screenshots/) and render directly on GitHub.
+More pictures are in [Screenshots](#screenshots). The bookings shown are made-up examples. To put the site online, follow [deploy/DEPLOY.md](deploy/DEPLOY.md).
 
 ---
 
@@ -36,51 +32,47 @@ All screenshots are committed under [`docs/screenshots/`](docs/screenshots/) and
 
 | Layer | Technology |
 |---|---|
-| Frontend framework | Angular 17 · Standalone components · Lazy routing |
+| Frontend framework | Angular 21 · standalone components · lazy routes · prerendered public pages |
 | Styling | SCSS · CSS custom properties · Playfair Display + Inter |
-| Icons | Iconify (lucide + fluent-emoji 3D) |
-| Backend | FastAPI · Python 3.11 · Uvicorn |
-| Database | SQLite (via SQLAlchemy 2.0) |
-| Auth | JWT (python-jose) · bcrypt (passlib) |
-| Rate limiting | slowapi 0.1.9 (5 login attempts / minute) |
-| Maps | OpenStreetMap embed — no API key required |
-| Images | Unsplash CDN with keyword-matched fallbacks |
+| Icons | Inline SVG sprite in `index.html`, no icon CDN |
+| Backend | FastAPI · Uvicorn · Pydantic 2 |
+| Database | SQLite through SQLAlchemy 2.1 |
+| Sign-in | JWT (PyJWT) in an HttpOnly cookie · bcrypt password hashes |
+| Rate limiting | slowapi |
+| Map | OpenStreetMap embed, no API key |
+| Photos | Gallery photos of the restaurant, served by the API. The home page banner and some dishes use Unsplash stock photos; dishes without a photo show an icon |
 
 ---
 
 ## Features
 
-### Public Site
+### Public site
 
-- **Hero section** — Ken Burns background zoom, staggered fade-up entrance, stat strip
-- **About section** — kitchen photography grid, brand story, animated badge pills
-- **Menu** — sticky horizontal category nav, card-based item grid, Unsplash matched photos, item detail modal
-- **Live search** — real-time filter with ARIA combobox + listbox suggestions
-- **Feature strip** — 3-cell stagger animation
-- **Visit section** — opening hours table, contact details, OpenStreetMap embed
-- **Reservation form** — reactive validation, per-field error hints, success state
-- **Footer** — links, branding
+- **Home, menu, booking and visit pages** with their own titles and descriptions (`/`, `/menu`, `/book`, `/visit`)
+- **Menu** with category tabs, live search and a detail view for each dish
+- **Gallery** of the dining room and dishes
+- **Booking form** with checks on every field, the date and the opening hours
+- **Visit section** with an open/closed label, opening hours, contact details and map
+- **Reviews**, shown only after staff approve them
+- **Mobile layout** with a bottom navigation bar
 
-### Admin CMS (requires login)
+### Admin panel (sign-in required)
 
-- **Dashboard** — reservation counts, quick actions
-- **Site settings** — restaurant name, tagline, description, address, phone, email, hero image URL, logo URL
-- **Opening hours** — per-day open/close times with closed toggle
-- **Menu manager** — categories and items (name, description, price, image URL, sort order)
-- **Reservations** — view, confirm, cancel, delete bookings
-- **Gallery manager** — upload and remove restaurant images
+- **Dashboard**: booking counts, recent bookings and shortcuts
+- **Reservations**: confirm, cancel or delete bookings
+- **Menu**: add, edit and delete dishes and categories, upload dish photos, show or hide a whole category
+- **Gallery**: upload and remove photos
+- **Opening hours**: times or "closed" for each day
+- **Reviews**: approve, hide or delete
+- **Site settings**: name, contact details, social links and text
+- **Change password**: under Site Settings
 
 ### Technical
 
-- Scroll-reveal via IntersectionObserver (`.reveal`, `.reveal-left`, `.reveal-right`, `.reveal-scale`)
-- Mobile burger menu with slide-in panel and mobile search
-- Route guards on all `/admin/*` routes
-- `prefers-reduced-motion` respected
-- Full keyboard navigation (Escape to close modals, Tab order correct)
-- ARIA labels, roles, and combobox on search
-- Schema.org `Restaurant` structured data in `<head>`
-- Open Graph + Twitter Card meta tags
-- Rate limiting on auth endpoints (429 on abuse)
+- Public pages are prerendered, so search engines and link previews get full HTML
+- Schema.org restaurant and menu data, Open Graph tags and a sitemap
+- Optional email alert to the restaurant for each new booking (off until a mail account is configured)
+- Keyboard navigation, ARIA labels and `prefers-reduced-motion` support
 
 ---
 
@@ -90,49 +82,33 @@ All screenshots are committed under [`docs/screenshots/`](docs/screenshots/) and
 restaurant-site/
 ├── backend/
 │   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py              # FastAPI app, CORS, rate limit handler
-│   │   ├── models.py            # SQLAlchemy models (User, MenuItem, etc.)
-│   │   ├── schemas.py           # Pydantic v2 request/response schemas
-│   │   ├── auth.py              # JWT creation, bcrypt verify, route guard
-│   │   ├── database.py          # SQLAlchemy engine + session factory
-│   │   ├── limiter.py           # slowapi Limiter singleton
-│   │   └── routers/
-│   │       ├── auth.py          # POST /auth/login  (rate-limited)
-│   │       ├── config.py        # GET/PUT /config   (allowlist enforced)
-│   │       ├── hours.py         # GET/PUT /hours
-│   │       ├── menu.py          # GET/POST/PUT/DELETE /menu/categories
-│   │       ├── reservations.py  # GET/POST/PUT/DELETE /reservations
-│   │       └── gallery.py       # GET/POST/DELETE /gallery
-│   ├── seed.py                  # Seeds DB with demo data + admin user
-│   ├── requirements.txt
-│   └── restaurant.db            # SQLite file (auto-created on first run)
-│
-└── frontend/
-    └── src/
-        ├── index.html           # App shell, SEO meta, Iconify CDN
-        ├── styles.scss          # Global tokens, animations, font imports
-        └── app/
-            ├── app.config.ts    # Router + HttpClient providers
-            ├── app.routes.ts    # Lazy routes: / and /admin/*
-            ├── core/
-            │   └── services/
-            │       ├── api.service.ts   # HTTP client for all endpoints
-            │       └── auth.service.ts  # JWT storage, login, guard
-            ├── public/
-            │   └── home/
-            │       ├── home.component.ts    # Main page logic
-            │       ├── home.component.html  # Full public site template
-            │       ├── home.component.scss  # Page-level styles
-            │       └── menu-images.ts       # Keyword → Unsplash URL map
-            └── admin/
-                ├── login/           # Auth page
-                ├── dashboard/       # CMS overview + stats
-                ├── site-settings/   # Restaurant config form
-                ├── hours-manager/   # Opening hours editor
-                ├── menu-manager/    # Categories + items CRUD
-                ├── reservations/    # Booking management table
-                └── gallery-manager/ # Image upload + delete
+│   │   ├── main.py          # App, CORS, security headers, /health, /page/home
+│   │   ├── models.py        # Database tables
+│   │   ├── schemas.py       # Request and response validation
+│   │   ├── auth.py          # Password hashing, password rules, sessions
+│   │   ├── database.py      # SQLite connection and setup
+│   │   ├── limiter.py       # Rate limiter
+│   │   ├── notify.py        # Optional booking emails
+│   │   ├── routers/         # auth, config, gallery, hours, menu, reservations, reviews
+│   │   └── utils/           # Photo upload checks
+│   ├── static/photos/       # Restaurant photos
+│   ├── tests/
+│   ├── seed.py              # Creates the admin user and starting content
+│   ├── backup.py            # Backs up the database and uploads
+│   └── requirements.txt
+├── frontend/
+│   ├── scripts/             # check-prerender.mjs, set-domain.mjs
+│   └── src/
+│       ├── index.html       # App shell, SEO tags, icon sprite
+│       ├── styles.scss      # Global styles and colours
+│       └── app/
+│           ├── public/home/ # Public pages
+│           ├── admin/       # login, dashboard, reservations, menu, gallery, hours, reviews, config
+│           ├── core/        # API and auth services, route guard, SEO
+│           └── shared/      # Admin layout, icon component
+├── deploy/                  # DEPLOY.md, Caddyfile, service file, make_release.py
+├── docs/screenshots/        # Pictures used in this README
+└── ecosystem.config.cjs     # PM2 setup for local development
 ```
 
 ---
@@ -155,32 +131,7 @@ restaurant-site/
 
 ## Icons
 
-Icons are served via **Iconify** — a framework-agnostic SVG icon runtime loaded from CDN. No npm package required.
-
-```html
-<!-- Loaded in index.html -->
-<script src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js" defer></script>
-```
-
-| Icon set | Prefix | Used for |
-|---|---|---|
-| Lucide | `lucide:` | Search, map-pin, phone, utensils, star |
-| Fluent Emoji | `fluent-emoji:` | Food category icons (3D coloured style) |
-
-Category icon mapping (auto-detected from category name):
-
-| Keyword | Icon |
-|---|---|
-| pizza | `fluent-emoji:pizza` |
-| pasta | `fluent-emoji:spaghetti` |
-| burger | `fluent-emoji:hamburger` |
-| salad | `fluent-emoji:green-salad` |
-| drink / juice / smoothie | `fluent-emoji:cup-with-straw` |
-| coffee | `fluent-emoji:hot-beverage` |
-| dessert / cake | `fluent-emoji:shortcake` |
-| breakfast | `fluent-emoji:cooking` |
-| chicken | `fluent-emoji:poultry-leg` |
-| *(default)* | `fluent-emoji:fork-and-knife-with-plate` |
+Icons are SVG symbols inside `frontend/src/index.html`, drawn by `shared/icon.component.ts`. No icon library or CDN is needed. To add one, add a `<symbol id="i-name">` to `index.html` and use that name with the icon component.
 
 ---
 
@@ -205,17 +156,16 @@ Category icon mapping (auto-detected from category name):
 | Tool | Version |
 |---|---|
 | Python | 3.10 or 3.11 |
-| Node.js | 18+ |
+| Node.js | 20.19+, 22.12+ or 24+ |
 | npm | 9+ |
-| Angular CLI | 17 (`npm install -g @angular/cli@17`) |
 
 ---
 
 ### 1 — Clone the repo
 
 ```bash
-git clone https://github.com/<your-username>/restaurant-site.git
-cd restaurant-site
+git clone https://github.com/salahuddinselim/The_Fanush_Restaurant.git
+cd The_Fanush_Restaurant
 ```
 
 ---
@@ -240,19 +190,27 @@ source .venv/bin/activate
 # Install dependencies
 pip install -r requirements.txt
 
-# Seed the database with demo data and an admin user
+# Create the signing key (once). Keep this file private; git ignores it.
+python -c "import secrets; open('.jwt-secret', 'w').write(secrets.token_hex(32))"
+
+# Choose the first admin password
+# Windows (PowerShell):
+$env:ADMIN_INIT_PASSWORD = Read-Host "Admin password"
+# macOS / Linux:
+read -rs ADMIN_INIT_PASSWORD && export ADMIN_INIT_PASSWORD
+
+# Create the database, starting content and admin user
 python seed.py
 
 # Start the development server
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8001
 ```
 
 The API is now running at:
-- `http://localhost:8000` — API root
-- `http://localhost:8000/docs` — Interactive Swagger UI
-- `http://localhost:8000/redoc` — ReDoc documentation
+- `http://localhost:8001` — API root
+- `http://localhost:8001/docs` and `/redoc` — API documentation, only when the server runs with `DEBUG=true`
 
-> **Note:** `seed.py` creates `restaurant.db` and populates it with sample menu categories, items, opening hours, gallery images, and an admin user. It is safe to run multiple times — it checks for existing data before inserting.
+> **Note:** set `ADMIN_INIT_PASSWORD` (12 or more characters, with upper and lower case letters, a number and a special character) before running `seed.py`. It creates `restaurant.db` with the menu, opening hours, gallery and an `admin` user. Running it again only fills in missing data, **and resets the admin password** to the one you set.
 
 ---
 
@@ -268,8 +226,7 @@ cd frontend
 npm install
 
 # Start the development server
-ng serve
-# or: npx ng serve
+npm start
 ```
 
 The site is now available at `http://localhost:4200`.
@@ -280,12 +237,38 @@ Changes to any `.ts`, `.html`, or `.scss` file are hot-reloaded automatically.
 
 ### 4 — Build for Production
 
+**To put the site online, follow [deploy/DEPLOY.md](deploy/DEPLOY.md).** The notes below explain the build and cover nginx.
+
 ```bash
 cd frontend
-ng build --configuration=production
+npm run build
 ```
 
 Output goes to `frontend/dist/frontend/browser/`. Serve these static files with Nginx, Caddy, or any static file host.
+
+`/`, `/menu`, `/book` and `/visit` are prerendered to static HTML, so **the API must be running on `localhost:8001` during the build**. The build fails if it isn't. Visitors always get live menu and hours from the API, but search engines may read the built HTML, so rebuild after changing prices, dishes or opening hours.
+
+`/admin/*` is browser-only and must fall back to `index.csr.html`. The `/menu` page shares a prefix with the API's `/menu/...` endpoints, so proxy those two endpoints by name, never all of `/menu/`:
+
+```nginx
+client_max_body_size 6m;   # photo uploads can be 5 MB; nginx allows 1 MB by default
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-For $remote_addr;   # without this, all visitors share one booking and login limit
+proxy_set_header X-Forwarded-Proto $scheme;
+
+location ~ ^/(config|hours|gallery|reviews|reservations|auth|page|static|health)(/|$) { proxy_pass http://127.0.0.1:8001; }
+location ~ ^/menu/(categories|items)(/|$) { proxy_pass http://127.0.0.1:8001; }
+location /admin { try_files $uri /index.csr.html; }
+location / { try_files $uri $uri/index.html =404; }
+```
+
+In production, run the API behind that proxy with `PRODUCTION=true` and `CORS_ALLOW_ORIGINS=https://www.fanusrestaurant.com.au`, bound to localhost and without `--reload`:
+
+```bash
+uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+Back up `backend/restaurant.db` and `backend/static/uploads/`: together they hold all bookings, menu data and photos.
 
 ---
 
@@ -297,47 +280,44 @@ Output goes to `frontend/dist/frontend/browser/`. Serve these static files with 
 |---|---|
 | URL | `http://localhost:4200/admin/login` |
 | Username | `admin` |
-| Password | `admin123` |
+| Password | the `ADMIN_INIT_PASSWORD` you chose when seeding |
 
-> Change the password immediately after first login via the database or by adding a "change password" endpoint.
+> To change the password, sign in and use **Site Settings → Change Password**. If it is forgotten, run `seed.py` again with a new `ADMIN_INIT_PASSWORD`. Bookings and menu edits are kept.
 
 ### Admin sections
 
 | Path | Description |
 |---|---|
 | `/admin/dashboard` | Overview and stats |
-| `/admin/site-settings` | Restaurant name, contact, hero image |
+| `/admin/config` | Restaurant details, contact, social links and password |
 | `/admin/hours` | Opening hours per day |
-| `/admin/menu` | Categories and menu items |
+| `/admin/menu` | Categories and menu items; show or hide a whole category |
 | `/admin/reservations` | View and manage bookings |
 | `/admin/gallery` | Upload and remove gallery photos |
+| `/admin/reviews` | Approve, hide or delete guest reviews. Nothing is public until approved |
 
-All `/admin/*` routes are protected by an Angular route guard that checks for a valid JWT in `localStorage`. Navigating to any admin page without logging in redirects to `/admin/login`.
+All `/admin/*` routes are protected by an Angular route guard that checks the session with the API. The JWT lives in an HttpOnly cookie that scripts cannot read. Navigating to any admin page without logging in redirects to `/admin/login`.
 
 ---
 
 ## API Reference
 
-Base URL: `http://localhost:8000`
+Base URL: `http://localhost:8001`
 
-All `(auth)` endpoints require a `Bearer <token>` header:
-```
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-```
+All `(auth)` endpoints need the `session_token` cookie set by `/auth/login`.
 
 ### Authentication
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| `POST` | `/auth/login` | Returns JWT access token | No (rate-limited: 5/min) |
+| `POST` | `/auth/login` | Sets the session cookie | No (5 per minute) |
+| `GET` | `/auth/me` | Checks the session | Yes |
+| `POST` | `/auth/change-password` | Changes the password and signs out other devices | Yes (5 per minute) |
+| `POST` | `/auth/logout` | Ends the session | No |
 
 **Request body:**
 ```json
-{ "username": "admin", "password": "admin123" }
-```
-**Response:**
-```json
-{ "access_token": "eyJ...", "token_type": "bearer" }
+{ "username": "admin", "password": "your-password" }
 ```
 
 ---
@@ -350,7 +330,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | `PUT` | `/config` | Update settings | Yes |
 
 **Public keys returned by GET:**
-`restaurant_name`, `tagline`, `description`, `address`, `phone`, `email`, `hero_image_url`, `logo_url`, `location_label`, `cta_text`
+`restaurant_name`, `tagline`, `description`, `address`, `phone`, `email`, `hero_image_url`, `logo_url`, `location_label`, `cta_text`, `parking_info`, `instagram_url`, `facebook_url`
 
 **PUT request body:**
 ```json
@@ -369,7 +349,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
 | `GET` | `/hours` | List all opening hours | No |
-| `PUT` | `/hours` | Bulk update hours | Yes |
+| `PUT` | `/hours/{id}` | Update one day | Yes |
 
 ---
 
@@ -377,13 +357,16 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/menu/categories` | All categories with nested items | No |
+| `GET` | `/menu/categories` | Visible categories with their dishes | No |
+| `GET` | `/menu/items` | Dishes in visible categories | No |
+| `GET` | `/menu/categories/all` | All categories, including hidden ones | Yes |
 | `POST` | `/menu/categories` | Create a category | Yes |
-| `PUT` | `/menu/categories/{id}` | Update a category | Yes |
+| `PUT` | `/menu/categories/{id}` | Update, show or hide a category | Yes |
 | `DELETE` | `/menu/categories/{id}` | Delete a category | Yes |
-| `POST` | `/menu/categories/{id}/items` | Add item to category | Yes |
-| `PUT` | `/menu/items/{id}` | Update a menu item | Yes |
-| `DELETE` | `/menu/items/{id}` | Delete a menu item | Yes |
+| `POST` | `/menu/items` | Add a dish | Yes |
+| `PUT` | `/menu/items/{id}` | Update a dish | Yes |
+| `DELETE` | `/menu/items/{id}` | Delete a dish | Yes |
+| `POST` / `DELETE` | `/menu/items/{id}/image` | Upload or remove a dish photo | Yes |
 
 ---
 
@@ -391,7 +374,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| `POST` | `/reservations` | Create a reservation | No |
+| `POST` | `/reservations` | Create a reservation | No (5 per day per visitor) |
 | `GET` | `/reservations?skip=0&limit=50` | List reservations (paginated) | Yes |
 | `PUT` | `/reservations/{id}` | Update status (pending/confirmed/cancelled) | Yes |
 | `DELETE` | `/reservations/{id}` | Delete a reservation | Yes |
@@ -415,9 +398,23 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/gallery` | List gallery images | No |
-| `POST` | `/gallery` | Upload an image | Yes |
-| `DELETE` | `/gallery/{id}` | Remove an image | Yes |
+| `GET` | `/gallery` | Visible photos | No |
+| `GET` | `/gallery/all` | All photos | Yes |
+| `POST` | `/gallery` | Upload a photo | Yes |
+| `PUT` | `/gallery/{id}` | Update a photo | Yes |
+| `DELETE` | `/gallery/{id}` | Remove a photo | Yes |
+
+---
+
+### Reviews
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| `GET` | `/reviews` | Approved reviews | No |
+| `POST` | `/reviews` | Send a review, hidden until approved | No (3 per hour) |
+| `GET` | `/reviews/all` | All reviews | Yes |
+| `PUT` | `/reviews/{id}` | Approve or hide | Yes |
+| `DELETE` | `/reviews/{id}` | Delete | Yes |
 
 ---
 
@@ -426,6 +423,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/health` | Returns `{"status": "ok"}` |
+| `GET` | `/page/home` | All public content in one request |
 
 ---
 
@@ -437,7 +435,7 @@ The frontend reads the backend URL in this priority order:
 
 1. `<meta name="api-url" content="https://api.example.com">` in `index.html`
 2. `window.RESTAURANT_API_URL = 'https://api.example.com'` before Angular boots
-3. Defaults to `http://localhost:8000` when served from `localhost` / `127.0.0.1`
+3. Defaults to `http://localhost:8001` when served from `localhost` / `127.0.0.1`
 4. Defaults to same-origin paths (`/config`, `/menu/...`) on any other host
 
 ### CORS
@@ -450,20 +448,9 @@ For a deployed split-host setup, pass a comma-separated list before starting Uvi
 CORS_ALLOW_ORIGINS=https://restaurant.example.com uvicorn app.main:app
 ```
 
-### JWT Secret
+### Signing key
 
-Set a strong secret in the environment before starting the backend:
-
-```bash
-# PowerShell
-$env:SECRET_KEY = "change-me-to-a-long-random-string"
-uvicorn app.main:app --reload
-
-# Bash
-SECRET_KEY="change-me-to-a-long-random-string" uvicorn app.main:app --reload
-```
-
-> **Never** use the default development secret in production.
+The API needs a secret of at least 32 characters, from `JWT_SECRET_KEY` or `backend/.jwt-secret`, and won't start without one. Never commit it. On a server, set it as described in [deploy/DEPLOY.md](deploy/DEPLOY.md).
 
 ---
 
@@ -471,45 +458,82 @@ SECRET_KEY="change-me-to-a-long-random-string" uvicorn app.main:app --reload
 
 | Feature | Detail |
 |---|---|
-| Rate limiting | `/auth/login` limited to 5 requests / minute per IP via slowapi |
-| Config allowlist | `GET /config` only returns the 10 whitelisted public keys |
-| Auth guards | All write endpoints require a valid JWT |
-| Pagination | `GET /reservations` accepts `skip` and `limit` (max 50) |
-| Input validation | Pydantic v2 validates all request bodies |
-| CORS | Only configured origins are allowed |
+| Passwords | 12+ characters with upper and lower case, a number and a special character; stored as bcrypt hashes |
+| Sessions | 30-minute HttpOnly, SameSite=Strict cookie; Secure in production. Changing the password ends other sessions |
+| Rate limits | Sign-in, password change, bookings and reviews, per visitor |
+| Access | Bookings, hidden content and every admin change need a signed-in session |
+| Public settings | `/config` returns only a fixed list of public fields |
+| Reviews | Never public until approved |
+| Uploads | File type and size are checked |
+| API docs | Off unless `DEBUG=true` |
+
+The database, signing key, uploads and backups are ignored by git. Please report security problems to the repository owner privately, not in a public issue.
 
 ---
 
 ## Screenshots
 
-### Home — hero
+Taken from a test copy with made-up bookings.
 
-The hero loads with a Ken Burns background zoom and staggered fade-up for each text element (eyebrow → heading → lead → CTA buttons → stats strip).
+### Public site
 
-![Home hero of The Fanus Restaurant](docs/screenshots/home-hero.png)
+**Home**
 
-### About — story and image grid
+![Home page with the Reserve a Table and View Full Menu buttons](docs/screenshots/home-hero.jpg)
 
-![About section with kitchen photography and brand story](docs/screenshots/home-about.jpeg)
+**Our story**
 
-### Full menu — tabbed categories and prices
+![Our Story section beside a photo of the dishes](docs/screenshots/home-about.jpg)
 
-![Menu section with category tabs and dish cards](docs/screenshots/home-menu.jpeg)
+**Gallery**
 
-### Visit — hours, contact details and map
+![Six photos of the dining room and dishes](docs/screenshots/home-gallery.jpg)
 
-![Visit section with opening hours, address and OpenStreetMap](docs/screenshots/home-visit.jpeg)
+**Menu**
 
-### Reservation form — reactive validation
+![Menu with category tabs, dish cards and prices](docs/screenshots/home-menu.jpg)
 
-![Reservation form with name, contact, date, time and party size fields](docs/screenshots/home-reservation.jpeg)
+**Visit and opening hours**
 
-### Admin panel — sign in and CMS dashboard
+![Address, phone, parking and weekly opening hours](docs/screenshots/home-visit.jpg)
 
-![Admin sign-in form](docs/screenshots/admin-login-form.jpeg)
+**Booking form**
 
-![Admin dashboard statistics](docs/screenshots/admin-dashboard-stats.jpeg)
+![Booking form with guest count, date and time](docs/screenshots/home-reservation.jpg)
+
+**On a phone**
+
+<p>
+  <img src="docs/screenshots/mobile-home.jpg" width="280" alt="Home page on a phone">
+  <img src="docs/screenshots/mobile-menu.jpg" width="280" alt="Menu on a phone">
+</p>
+
+### Admin panel
+
+**Sign in**
+
+![Admin sign-in form](docs/screenshots/admin-login.jpg)
+
+**Dashboard**
+
+![Dashboard with booking counts, chart and quick actions](docs/screenshots/admin-dashboard.jpg)
+
+**Reservations**
+
+![Three sample bookings with confirm, cancel and delete buttons](docs/screenshots/admin-reservations.jpg)
+
+**Menu manager**
+
+![Menu categories and the form to add a dish](docs/screenshots/admin-menu.jpg)
+
+**Site settings**
+
+![Restaurant details form](docs/screenshots/admin-config.jpg)
+
+**Change password**
+
+![Password form with a live checklist of the rules](docs/screenshots/admin-change-password.jpg)
 
 ---
 
-*Built with Angular 17 + FastAPI · Gosnells, Western Australia*
+*Built with Angular 21 + FastAPI · Gosnells, Western Australia*
